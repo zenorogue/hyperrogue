@@ -1608,7 +1608,7 @@ fontdata::~fontdata() {
     font[i] = nullptr;
     }
 #endif
-#if CAL_GLFONT
+#if CAP_GLFONT
   for(int i=0; i<=max_glfont_size; i++) if(glfont[i]) {
     delete glfont[i];
     glfont[i] = nullptr;
