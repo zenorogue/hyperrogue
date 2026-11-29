@@ -525,6 +525,17 @@ typedef Uint16 texturepixel;
 int curx = 0, cury = 0, theight = 0;
 texturepixel fontpixels[FONTTEXTURESIZE][FONTTEXTURESIZE];
 
+
+// char_strings['a'] = "a", etc.
+static const std::array<char[2], UCHAR_MAX + 1> char_strings = []() {
+    std::array<char[2], UCHAR_MAX + 1> temp{};
+    for (size_t i = 0; i <= UCHAR_MAX; ++i) {
+        temp[i][0] = (unsigned char)i;
+        temp[i][1] = '\0';
+    }
+    return temp;
+}();
+
 void sdltogl(SDL_Surface *txt, glfont_t& f, int ch) {
 #if CAP_TABFONT
   if(ch < 32) return;
@@ -642,7 +653,7 @@ EX void init_glfont(int size) {
 
       for(int j=0; j<isize(dialog::latin_letters); j++)
         if(s[0] == dialog::foreign_letters[2*j] && s[1] == dialog::foreign_letters[2*j+1])
-          f.reps[ch] = strdup((string("") + char(dialog::latin_letters[j])).c_str());
+          f.reps[ch] = char_strings[(unsigned char)dialog::latin_letters[j]];
       }
 
     }
