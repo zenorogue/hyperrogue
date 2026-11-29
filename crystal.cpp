@@ -1255,7 +1255,7 @@ EX void build_rugdata() {
     vector<ldcoord> vcoord(c->type);
 
     for(int i=0; i<c->type; i++) 
-      if(valence() == 4)
+      if(cgi.valence.min == 4)
         vcoord[i] = ((m->get_coord(c->cmove(i)) + m->get_coord(c->cmodmove(i-1))) / 2);
       else
         vcoord[i] = ((m->get_coord(c->cmove(i)) + m->get_coord(c->cmodmove(i-1)) + co) / 3);

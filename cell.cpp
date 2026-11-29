@@ -1632,7 +1632,7 @@ EX array<map<cell*, vector<adj_data>>, 2> adj_memo;
 EX bool geometry_has_alt_mine_rule() {
   if(S3 >= OINF) return false;
   if(aperiodic) return true;
-  if(WDIM == 2) return valence() > 3;
+  if(WDIM == 2) return cgi.valence.max > 3;
   if(WDIM == 3) return !among(geometry, gHoroHex, gCell5, gBitrunc3, gCell8, gECell8, gCell120, gECell120);
   return true;
   }
@@ -1760,26 +1760,6 @@ EX vector<int> reverse_directions(heptagon *c, int dir) {
 
 EX bool standard_tiling() {
   return !arcm::in() && !aperiodic && !bt::in() && !arb::in() && (WDIM == 2 || !nonisotropic) && !mhybrid;
-  }
-
-EX int valence() {
-  if(BITRUNCATED || IRREGULAR) return 3;
-  if(INVERSE) return WARPED ? 4 : max(S3, S7);
-  #if CAP_ARCM
-  if(arcm::in()) return arcm::valence();
-  #endif
-  if(arb::in()) return arb::current.min_valence;
-  return S3;
-  }
-
-EX int approx_max_degree() {
-  if(IRREGULAR) return 15;
-  if(!PURE) return max(S7, 6);
-  #if CAP_ARCM
-  if(arcm::in()) return arcm::max_degree();
-  #endif
-  if(arb::in()) return arb::current.max_degree;
-  return S7;
   }
 
 /** portalspaces are not defined outside of a boundary */

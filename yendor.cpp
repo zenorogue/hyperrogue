@@ -343,7 +343,7 @@ EX namespace yendor {
         
           if(i == 1) onlychild = true;
           if(!onlychild) ycw++;
-          if(valence() == 3) ycw++;
+          if(cgi.valence.max == 3) ycw++;
 
           onlychild = false;
           

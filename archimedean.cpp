@@ -1593,19 +1593,13 @@ bool archimedean_tiling::get_step_values(int& steps, int& single_step) {
   return (2 * denom) % nom == 0;  
   }
 
-EX int valence() {
-  if(PURE) return arcm::current.N;
-  if(BITRUNCATED) return 3;
-  // in DUAL, usually valence would depend on the vertex.
-  // 3 is the most interesting, as it allows us to kill hedgehog warriors
-  int total = 0;
-  for(int i: current.faces) {
-    if(i == 3) return 3;
-    total += i;
-    }
-  return total / isize(current.faces);
+EX void compute_valence_and_degree(numberset& valence, numberset& degree) {
+  valence.initialize(); degree.initialize();
+  if(PURE) { valence.can_be(arcm::current.N); for(int i: current.faces) degree.can_be(i); }
+  else if(BITRUNCATED) { valence.can_be(3); for(int i: current.faces) degree.can_be(i); degree.can_be(2*arcm::current.N); }
+  else { degree.can_be(arcm::current.N); for(int i: current.faces) valence.can_be(i); }
   }
- 
+
 EX map<gp::loc, cdata>& get_cdata() { return ((arcm::hrmap_archimedean*) (currentmap))->eucdata; }
 
 EX bool support_dice(int x) {
@@ -1623,14 +1617,6 @@ EX bool support_dice(int x) {
         return true;
     }
   return false;
-  }
-
-EX int max_degree() {
-  if(DUAL) return isize(current.faces);
-  int mx = 0;
-  for(auto& x: current.faces) if(x > mx) mx = x;
-  if(PURE) return mx;
-  return max(2*mx, isize(current.faces));
   }
 
 #endif

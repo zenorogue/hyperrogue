@@ -173,6 +173,15 @@ struct length_adjusted_shapes {
   hpcshape shIBranch;
   };
 
+/** used to represent the possible values of valence and degree, which can differ by vertex */
+struct numberset {
+  int min, max;
+  array<bool, 2> parity;
+  void initialize();
+  void can_be(int x);
+  void add(int x);
+  };
+
 /** basic geometry parameters */
 struct geometry_information {
 
@@ -204,6 +213,8 @@ struct geometry_information {
   map<int, int> close_distances;
 
   int loop, face, schmid;
+
+  numberset valence, vdegree;
 
   transmatrix spins[32], adjmoves[32];
   
@@ -649,11 +660,88 @@ void geometry_information::generate_faces() {
   #endif
   }
 
+void numberset::initialize() {
+  min = FULL_EDGE; max = 0;
+  parity[0] = parity[1] = true;
+  }
+
+void numberset::can_be(int x) {
+  if(x < min) min = x;
+  if(x > max) max = x;
+  parity[1-(x%2)] = false;
+  }
+
+void numberset::add(int x) {
+  min += x; max += x;
+  if(x&1) swap(parity[0], parity[1]);
+  }
+
+void compute_valence_and_degree(numberset& valence, numberset& degree) {
+  valence.initialize();
+  degree.initialize();
+
+  if(arcm::in()) arcm::compute_valence_and_degree(valence, degree);
+  else if(arb::in()) valence = arb::current.valence, degree = arb::current.degree;
+  else switch(variation) {
+    case eVariation::pure:
+      valence.can_be(reg3::in() ? cgi.loop : S3); degree.can_be(S7);
+      break;
+    case eVariation::bitruncated:
+      valence.can_be(3); degree.can_be(S7); degree.can_be(2*S3);
+      break;
+    case eVariation::goldberg:
+      valence.can_be(S3); degree.can_be(S7); degree.can_be(S3 == 3 ? 6 : 4);
+      break;
+    case eVariation::irregular:
+      valence.can_be(3); degree.can_be(3); degree.can_be(8);
+      // actually can be more than 8 but I think faster heat transfer is better, even if it may be sometimes wrong
+      break;
+    case eVariation::dual:
+      /* already handled in arcm::in() */
+      break;
+    case eVariation::warped:
+      valence.can_be(4); degree.can_be(S3); degree.can_be(S7);
+      if(gp::param != gp::loc(1,1)) degree.can_be(2 * S3);
+      break;
+    case eVariation::unrectified:
+      valence.can_be(S7);
+      if(gp::param != gp::loc(1,0)) degree.can_be(S3);
+      if(gp::param != gp::loc(1,1)) valence.can_be(4);
+      break;
+    case eVariation::untruncated:
+      valence.can_be(S7); degree.can_be(S3);
+      if(gp::param != gp::loc(1,1)) valence.can_be(2*S3);
+      break;
+    case eVariation::subcubes:
+      valence.can_be(4); degree.can_be(6);
+      break;
+    case eVariation::dual_subcubes:
+      valence.can_be(4); degree.can_be(6); degree.can_be(S3);
+      break;
+    case eVariation::coxeter:
+      reg3::compute_coxeter_degree_valence(valence, degree);
+      break;
+    case eVariation::bch:
+      valence.can_be(3); degree.can_be(14);
+      if(cgi.loop == 5) {
+        degree.can_be(32);
+        if(reg3::subcube_count > 1) degree.can_be(17);
+        }
+      break;
+    case eVariation::bch_oct:
+      valence.can_be(4); degree.can_be(7);
+      break;
+    }
+
+  if(mtwisted) valence.add(1);
+  if(mhybrid) { valence.can_be(4); degree.add(2); }
+  }
+
 void geometry_information::prepare_basics() {
 
   indenter_finish dif(debug_geometry, "prepare_basics");
   if(debug_geometry) println(hlog, "geometry: ", full_geometry_name());
-  
+
   hexshift = 0;
 
   ld ALPHA = TAU / S7;
@@ -826,6 +914,8 @@ void geometry_information::prepare_basics() {
   #endif
   
   generate_faces();
+
+  compute_valence_and_degree(valence, vdegree);
   
   scalefactor = crossf / hcrossf7;
   orbsize = crossf;

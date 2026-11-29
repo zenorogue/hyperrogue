@@ -1004,7 +1004,7 @@ EX pathgen generate_random_path(cellwalker start, int length, bool for_yendor, b
         if(i == 0) {
           t = type_in(expansion, randomdir ? start.at : start.cpeek(), sdist);
           ycw--;
-          if(valence() == 3) ycw--;
+          if(cgi.valence.max == 3) ycw--;
           bignum b = get_expansion().get_descendants(randomdir ? length : length-1, t);
           p.full_id_0 = full_id = hrand(b);
           }
@@ -1019,7 +1019,7 @@ EX pathgen generate_random_path(cellwalker start, int length, bool for_yendor, b
         if(i == 1)
           onlychild = true;
         if(!onlychild) ycw++;
-        if(valence() == 3) ycw++;
+        if(cgi.valence.max == 3) ycw++;
 
         onlychild = false;
 

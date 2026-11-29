@@ -1253,7 +1253,7 @@ EX bool geosupport_chessboard() {
     INVERSE ? false :
     (bt::in() || aperiodic) ? 0 :
     (S3 >= OINF) ? true :
-    (valence() % 2 == 0);
+    cgi.valence.parity[0];
   }
 
 EX int geosupport_threecolor() {
@@ -2590,7 +2590,7 @@ EX namespace linepatterns {
   
   bool always_available() { return true; }
   bool stdhyp_only() { return stdhyperbolic; }
-  bool needs_valence_3() { return valence() == 3 && geosupport_football(); }
+  bool needs_valence_3() { return cgi.valence.max == 3 && geosupport_football(); }
   bool horo_only() { return horo_ok() && mod_allowed(); }
   bool if_pseudohept() { return  geosupport_football(); }
 
@@ -2899,7 +2899,7 @@ EX namespace linepatterns {
 
   EX linepattern patTriRings = linepattern("lines of equal distance", 0xFFFFFF00, trees_legal,
     ALLCELLS(
-      if(valence() == 3) {
+      if(cgi.valence.max == 3) {
         forCellIdEx(c2, i, c) {
           if(c2 > c) if(curr_dist(c) == curr_dist(c2))
             gridlinef(V, C0, V * currentmap->adj(c, i), C0, col, 2 + vid.linequality);

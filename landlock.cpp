@@ -1160,8 +1160,8 @@ EX land_validity_t& land_validity(eLand l) {
       return lv::not_implemented;
     if(among(l, laReptile, laDragon, laTortoise))
       return lv::bad_graphics;
-    if((hybrid::actual_geometry == gTwistedProduct || geometry == gTwistedProduct) && l == laDryForest)
-      return lv::hedgehogs;
+    if(among(l, laEmerald, laCamelot, laDryForest))
+      return hedgehogs;  
     if(mhybrid && hybrid::underlying && hybrid::underlying_cgip) {
       return *PIU(&land_validity(l));
       }
@@ -1505,7 +1505,7 @@ EX land_validity_t& land_validity(eLand l) {
   if(l == laWarpCoast && quotient && geometry != gZebraQuotient && !randomPatternsMode) 
     return pattern_incompatibility;
   
-  if(among(l, laEmerald, laCamelot, laDryForest) && valence() != 3 && old_daily_id >= 65)
+  if(among(l, laEmerald, laCamelot, laDryForest) && cgi.valence.min != 3 && old_daily_id >= 65)
     return hedgehogs;  
 
   // laPower and laEmerald and laPalace -> [partial] in quotients and hyperbolic_non37
@@ -1516,7 +1516,7 @@ EX land_validity_t& land_validity(eLand l) {
     else if(quotient) return pattern_incompatibility;
     }
 
-  if(among(l, laEmerald, laCamelot, laDryForest) && valence() != 3)
+  if(among(l, laEmerald, laCamelot, laDryForest) && cgi.valence.min != 3)
     return hedgehogs;  
 
   if(l == laWineyard && sol)

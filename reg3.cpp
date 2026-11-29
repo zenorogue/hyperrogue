@@ -385,6 +385,22 @@ EX namespace reg3 {
         }
       }
     }
+
+  EX void compute_coxeter_degree_valence(numberset& valence, numberset& degree) {
+    // around vertex axes
+    valence.can_be(S3 * ((reg3::coxeter_param & reg3::cox_vertices) ? 2 : 1));
+    // around face axes
+    if(reg3::cox_vertices)
+      valence.can_be(cgi.face * ((reg3::coxeter_param & reg3::cox_midedges) ? 2 : 1));
+    // around mid-face axes
+    if(reg3::cox_midedges)
+      valence.can_be(4);
+    if(reg3::coxeter_param == 0)
+      degree.can_be(2 * cgi.face);
+    else if(reg3::coxeter_param == reg3::cox_othercell)
+      degree.can_be(1 + cgi.face);
+    else degree.can_be(4);
+    }
   
   EX void generate_coxeter(flagtype f) {
     auto& ssh = cgi.subshapes;

@@ -163,7 +163,7 @@ EX void createArrowTrapAt(cell *c, eLand land) {
 EX eMonster emerald_monster() {
   static eMonster emeraldmonsters[4] = { moHedge, moLancer, moFlailer, moMiner };
   eMonster m = emeraldmonsters[hrand(4)];
-  if(m == moHedge && (S3 != 3 || (mhybrid && !mproduct)))
+  if(m == moHedge && cgi.valence.min != 3)
     m = moFlailer;
   return m;
   }
@@ -2147,7 +2147,7 @@ EX void giantLandSwitch(cell *c, int d, cell *from) {
                       if(t == 50) { c->item = itNone; break; }
                       cell *dog1 = dogcells[hrand(isize(dogcells))];
                       cell *dog2 = dogcells[hrand(isize(dogcells))];
-                      if(valence() != 3 || isNeighbor(dog1, dog2)) {
+                      if(cgi.valence.max != 3 || isNeighbor(dog1, dog2)) {
                         dog1->monst = moHunterGuard;
                         dog1->stuntime = 0;
                         if(dog1->land == laHunting) dog1->landparam = 0;
