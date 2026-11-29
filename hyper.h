@@ -282,9 +282,9 @@ struct projection_configuration {
   bool dualfocus_autoscale;
 
   int back_and_front; /* 0 = do not, 1 = do, 2 = only back */
-  struct trans23 *ptr_model_orientation;
-  struct transmatrix *ptr_ball;
-  struct transmatrix *ptr_camera;
+  shared_ptr<struct trans23> ptr_model_orientation;
+  shared_ptr<struct transmatrix> ptr_ball;
+  shared_ptr<struct transmatrix> ptr_camera;
 
   projection_configuration();
 
