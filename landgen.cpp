@@ -163,7 +163,7 @@ EX void createArrowTrapAt(cell *c, eLand land) {
 EX eMonster emerald_monster() {
   static eMonster emeraldmonsters[4] = { moHedge, moLancer, moFlailer, moMiner };
   eMonster m = emeraldmonsters[hrand(4)];
-  if(m == moHedge && (S3 != 3 || (mhybrid && !mproduct)))
+  if(m == moHedge && (valence() != 3 || (mhybrid && !mproduct)))
     m = moFlailer;
   return m;
   }
