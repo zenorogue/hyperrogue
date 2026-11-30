@@ -331,7 +331,11 @@ EX void initJoysticks_async() {
   if(joy_init == jiNoJoystick) return;
   #if CAP_THREAD
   if(joy_init == jiWait) { initJoysticks(); return; }
+  #if SDLVER >= 2
   joythread = SDL_CreateThread(initJoysticks_callback, "joythread", nullptr);
+  #else
+  joythread = SDL_CreateThread(initJoysticks_callback, nullptr);
+  #endif
   #else
   initJoysticks();
   #endif
