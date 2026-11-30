@@ -317,15 +317,21 @@ enum eJoystickInit { jiNoJoystick, jiFast, jiWait };
 EX eJoystickInit joy_init = jiFast;
 
 #if CAP_THREAD
-EX std::thread *joythread;
+EX SDL_Thread *joythread;
 std::atomic<bool> joystick_done(false);
+
+static int SDLCALL initJoysticks_callback(void *data) {
+  initJoysticks();
+  joystick_done = true;
+  return 0;
+  }
 #endif
 
 EX void initJoysticks_async() {
   if(joy_init == jiNoJoystick) return;
   #if CAP_THREAD
   if(joy_init == jiWait) { initJoysticks(); return; }
-  joythread = new std::thread([] { initJoysticks(); joystick_done = true; });
+  joythread = SDL_CreateThread(initJoysticks_callback, "joythread", nullptr);
   #else
   initJoysticks();
   #endif
@@ -1302,7 +1308,7 @@ EX void mainloopiter() {
   #if CAP_SDLJOY
   if(joydir.d != -1) checkjoy();
   #if CAP_THREAD
-  if(joystick_done && joythread) { joythread->join(); delete joythread; joystick_done = false; }
+  if(joystick_done && joythread) { SDL_WaitThread(joythread, nullptr); joystick_done = false; }
   #endif
   #endif
   }
