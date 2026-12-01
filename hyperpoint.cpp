@@ -129,8 +129,8 @@ struct transmatrix {
   
   inline friend hyperpoint operator * (const transmatrix& T, const hyperpoint& H) {
     hyperpoint z;
+    for(int i=0; i<MAXMDIM; i++) z[i] = 0;
     for(int i=0; i<MXDIM; i++) {
-      z[i] = 0;
       for(int j=0; j<MXDIM; j++) z[i] += T[i][j] * H[j];
       }
     return z;
@@ -138,8 +138,8 @@ struct transmatrix {
 
   inline friend transmatrix operator * (const transmatrix& T, const transmatrix& U) {
     transmatrix R;
+    for(int i=0; i<MAXMDIM; i++) for(int j=0; j<MAXMDIM; j++) R[i][j] = 0;
     for(int i=0; i<MXDIM; i++) for(int j=0; j<MXDIM; j++) {
-      R[i][j] = 0;
       for(int k=0; k<MXDIM; k++)
         R[i][j] += T[i][k] * U[k][j];
       }
