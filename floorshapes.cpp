@@ -1159,7 +1159,7 @@ void draw_shape_for_texture(floorshape* sh) {
     if(bright < 0) bright = 0;
     if(alpha > 255) alpha = 255;
     if(alpha < 0) alpha = 0;
-    return bright * 0x1010100 + alpha;
+    return bright * 0x1010100u + alpha;
     };
 
   dynamicval<ld> v(vid.linewidth, vid.linewidth);
