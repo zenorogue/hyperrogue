@@ -750,6 +750,7 @@ void init() {
 
 #if CAP_VERTEXBUFFER
 template<class T> void bindbuffer(T& v) {
+  if(v.empty()) return;
   if(current_vertices == buffered_vertices || current_vertices == nullptr) {
     glBindBuffer(GL_ARRAY_BUFFER, buf_current);
     }
@@ -767,6 +768,7 @@ EX void bindbuffer_vertex(vector<glvertex>& v) {
 #endif
 
 EX void vertices(const vector<glvertex>& v, int vshift IS(0)) {
+  if(vshift < 0 || vshift >= isize(v)) return;
   #if CAP_VERTEXBUFFER
   if(&v[0] == buffered_vertices) {
     if(&v[0] == current_vertices) return;
@@ -788,6 +790,7 @@ EX void vertices(const vector<glvertex>& v, int vshift IS(0)) {
   }
 
 EX void vertices_texture(const vector<glvertex>& v, const vector<glvertex>& t, int vshift IS(0), int tshift IS(0)) {
+  if(vshift < 0 || tshift < 0 || vshift >= isize(v) || tshift >= isize(t)) return;
   #if CAP_VERTEXBUFFER
   int q = min(isize(v)-vshift, isize(t)-tshift);
   vector<textured_vertex> tv(q);
@@ -807,8 +810,9 @@ EX void vertices_texture(const vector<glvertex>& v, const vector<glvertex>& t, i
   }
 
 EX void vertices_texture_color(const vector<glvertex>& v, const vector<glvertex>& t, const vector<glvertex>& c, int vshift IS(0), int tshift IS(0)) {
+  if(vshift < 0 || tshift < 0 || vshift >= isize(v) || tshift >= isize(t) || tshift >= isize(c)) return;
   #if CAP_VERTEXBUFFER
-  int q = min(isize(v)-vshift, isize(t)-tshift);
+  int q = min(min(isize(v)-vshift, isize(t)-tshift), isize(c)-tshift);
   vector<ct_vertex> tv(q);
   for(int i=0; i<q; i++) {
     tv[i].coords = v[vshift+i],
@@ -833,6 +837,7 @@ EX void vertices_texture_color(const vector<glvertex>& v, const vector<glvertex>
   }
 
 EX void prepare(vector<colored_vertex>& v) {
+  if(v.empty()) return;
   #if CAP_VERTEXBUFFER
   bindbuffer(v);
   PTR(aPosition, SHDIM, coords);
@@ -851,6 +856,7 @@ EX void prepare(vector<colored_vertex>& v) {
   }
 
 EX void prepare(vector<textured_vertex>& v) {
+  if(v.empty()) return;
   #if CAP_VERTEXBUFFER
   bindbuffer(v);
   PTR(aPosition, SHDIM, coords);
@@ -870,6 +876,7 @@ EX void prepare(vector<textured_vertex>& v) {
   }
 
 EX void prepare(vector<ct_vertex>& v) {
+  if(v.empty()) return;
   #if CAP_VERTEXBUFFER
   bindbuffer(v);
   PTR(aPosition, SHDIM, coords);

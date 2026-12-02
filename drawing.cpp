@@ -682,6 +682,7 @@ extern renderbuffer *floor_textures;
 #endif
 
 void dqi_poly::gldraw() {
+  if(cnt <= 0) return;
   GLWRAP;
   auto& v = *tab;
   int ioffset = offset;
@@ -1352,7 +1353,7 @@ void draw_s2xe(dqi_poly *p) {
       add_s2xe_triangle(v);
       }
     npoly.cnt = isize(glcoords);
-    npoly.gldraw();        
+    if(npoly.cnt) npoly.gldraw();
     }
   else draw_s2xe0(p);
   }
