@@ -57,11 +57,11 @@ EX map<unsigned, shared_ptr<glhr::GLprogram>> matched_programs;
 
 glhr::glmatrix model_orientation_gl() {
   glhr::glmatrix s = glhr::id;
-  for(int a=0; a<GDIM; a++) {
+  for(int a=0; a<MXDIM; a++) {
     hyperpoint row;
-    for(int b=0; b<4; b++) row[b] = s[a][b];
+    for(int b=0; b<MXDIM; b++) row[b] = s[a][b];
     models::ori_to_scr(row);
-    for(int b=0; b<4; b++) s[a][b] = row[b];
+    for(int b=0; b<MXDIM; b++) s[a][b] = row[b];
     }
   return s;
   }

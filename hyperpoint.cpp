@@ -129,19 +129,24 @@ struct transmatrix {
   
   inline friend hyperpoint operator * (const transmatrix& T, const hyperpoint& H) {
     hyperpoint z;
-    for(int i=0; i<MAXMDIM; i++) z[i] = 0;
-    for(int i=0; i<MXDIM; i++) {
-      for(int j=0; j<MXDIM; j++) z[i] += T[i][j] * H[j];
+    if(MXDIM == 3) {
+      for(int i=0; i<3; i++) z[i] = T[i][0] * H[0] + T[i][1] * H[1] + T[i][2] * H[2];
+      }
+    else {
+      for(int i=0; i<4; i++) z[i] = (T[i][0] * H[0] + T[i][1] * H[1]) + (T[i][2] * H[2] + T[i][3] * H[3]);
       }
     return z;
     }
 
   inline friend transmatrix operator * (const transmatrix& T, const transmatrix& U) {
     transmatrix R;
-    for(int i=0; i<MAXMDIM; i++) for(int j=0; j<MAXMDIM; j++) R[i][j] = 0;
-    for(int i=0; i<MXDIM; i++) for(int j=0; j<MXDIM; j++) {
-      for(int k=0; k<MXDIM; k++)
-        R[i][j] += T[i][k] * U[k][j];
+    if(MXDIM == 3) {
+      for(int i=0; i<3; i++) for(int j=0; j<3; j++)
+         R[i][j] = T[i][0] * U[0][j] + T[i][1] * U[1][j] + T[i][2] * U[2][j];
+      }
+    else {
+      for(int i=0; i<4; i++) for(int j=0; j<4; j++)
+        R[i][j] = (T[i][0] * U[0][j] + T[i][1] * U[1][j]) + (T[i][2] * U[2][j] + T[i][3] * U[3][j]);
       }
     return R;
     }  

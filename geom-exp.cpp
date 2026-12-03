@@ -1343,73 +1343,55 @@ int read_geom_args() {
   else if(argis("-mineadj")) {
     shift(); mine_adjacency_rule = argi();
     }
-  TOGGLE('7', PURE, set_variation(PURE ? eVariation::bitruncated : eVariation::pure))
   else if(argis("-geo")) { 
     PHASEFROM(2);
     shift(); 
     set_geometry(readGeo(args()));
     }
-  #if CAP_GP
-  else if(argis("-gp")) {
-    PHASEFROM(2);
-    shift(); gp::param.first = argi();
-    shift(); gp::param.second = argi();
-    set_variation(eVariation::goldberg);
-    }
-  else if(argis("-gph")) {
-    PHASEFROM(2);
-    shift(); int x = argi();
-    shift(); int y = argi();
-    gp::whirl_set({x, y});
-    }
-  else if(argis("-unrectified")) {
-    PHASEFROM(2);
-    gp::param = gp::univ_param();
-    set_variation(eVariation::unrectified);
-    }
-  else if(argis("-untruncated")) {
-    PHASEFROM(2);
-    gp::param = gp::univ_param();
-    set_variation(eVariation::untruncated);
-    }
-  else if(argis("-warped")) {
-    PHASEFROM(2);
-    gp::param = gp::univ_param();
-    set_variation(eVariation::warped);
-    }
-  #if MAXMDIM >= 4
-  else if(argis("-subcubes")) {
+  else if(argis("-var")) {
     PHASEFROM(2);
     stop_game();
-    set_variation(eVariation::subcubes);
-    shift(); reg3::subcube_count = argi();
+    shift(); string s = args();
+    eVariation target;
+
+    bool fix = true;
+    if(s == "nofix") { fix = false; shift(); s = args(); }
+
+    if(s == "p" || s == "pure") target = eVariation::pure;
+    else if(s == "b" || s == "bi" || s == "bitrunc" || s == "bitruncated") target = eVariation::bitruncated;
+    else if(s == "g" || s == "gp" || s == "goldberg") target = eVariation::goldberg;
+    else if(s == "w" || s == "warp" || s == "warped") target = eVariation::warped;
+    else if(s == "u" || s == "un") target = S3 == 3 ? eVariation::untruncated : eVariation::unrectified;
+    else if(s == "unrectified") target = eVariation::unrectified;
+    else if(s == "untruncated") target = eVariation::untruncated;
+    else if(s == "s" || s == "subcubes") target = eVariation::subcubes;
+    else if(s == "d" || s == "dual") target = eVariation::dual;
+    else if(s == "ds") target = eVariation::dual_subcubes;
+    else if(s == "bs" || s == "bch") target = eVariation::bch;
+    else if(s == "c" || s == "cox" || s == "coxeter") target = eVariation::coxeter;
+    else if(s == "bo") target = eVariation::bch_oct;
+    else throw hr_exception("unknown variation");
+
+    #if CAP_GP
+    if(among(target, eVariation::goldberg, eVariation::untruncated, eVariation::unrectified, eVariation::warped)) {
+      shift(); gp::param.first = argi();
+      shift(); gp::param.second = argi();
+      if(fix) gp::whirl_set(gp::param);
+      }
+    #endif
+
+    #if MAXMDIM >= 4
+    if(is_subcube_based(target)) {
+      shift(); reg3::subcube_count = argi();
+      }
+
+    if(target == eVariation::coxeter) {
+      shift(); reg3::coxeter_param = argi();
+      }
+    #endif
+
+    set_variation(target);
     }
-  else if(argis("-dual-subcubes")) {
-    PHASEFROM(2);
-    stop_game();
-    set_variation(eVariation::dual_subcubes);
-    shift(); reg3::subcube_count = argi();
-    }
-  else if(argis("-bch-subcubes")) {
-    PHASEFROM(2);
-    stop_game();
-    set_variation(eVariation::bch);
-    shift(); reg3::subcube_count = argi();
-    }
-  else if(argis("-bch-oct")) {
-    PHASEFROM(2);
-    stop_game();
-    set_variation(eVariation::bch_oct);
-    shift(); reg3::subcube_count = argi();
-    }
-  else if(argis("-coxeter")) {
-    PHASEFROM(2);
-    stop_game();
-    set_variation(eVariation::coxeter);
-    shift(); reg3::coxeter_param = argi();
-    }
-  #endif
-  #endif
   #if CAP_FIELD
   else if(argis("-fi")) {
     fieldpattern::info();

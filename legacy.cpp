@@ -494,6 +494,7 @@ int read_legacy_args_anim() {
   using namespace arg;
   ld movement_angle, shift_angle, rug_angle; /* TODO link to anims::angle's */
   if(0);
+  TOGGLE('7', PURE, set_variation(PURE ? eVariation::bitruncated : eVariation::pure))
   else if(argis("-animperiod")) {
     PHASEFROM(2); shift_arg_formula(period);
     }
@@ -617,6 +618,67 @@ int read_legacy_args_anim() {
   else if(argis("-no-stamp")) {
     debug_stamps.flip();
     }
+  #if CAP_GP
+  else if(argis("-gp")) {
+    PHASEFROM(2);
+    shift(); gp::param.first = argi();
+    shift(); gp::param.second = argi();
+    set_variation(eVariation::goldberg);
+    }
+  else if(argis("-gph")) {
+    PHASEFROM(2);
+    shift(); int x = argi();
+    shift(); int y = argi();
+    gp::whirl_set({x, y});
+    }
+  else if(argis("-unrectified")) {
+    PHASEFROM(2);
+    gp::param = gp::univ_param();
+    set_variation(eVariation::unrectified);
+    }
+  else if(argis("-untruncated")) {
+    PHASEFROM(2);
+    gp::param = gp::univ_param();
+    set_variation(eVariation::untruncated);
+    }
+  else if(argis("-warped")) {
+    PHASEFROM(2);
+    gp::param = gp::univ_param();
+    set_variation(eVariation::warped);
+    }
+  #if MAXMDIM >= 4
+  else if(argis("-subcubes")) {
+    PHASEFROM(2);
+    stop_game();
+    set_variation(eVariation::subcubes);
+    shift(); reg3::subcube_count = argi();
+    }
+  else if(argis("-dual-subcubes")) {
+    PHASEFROM(2);
+    stop_game();
+    set_variation(eVariation::dual_subcubes);
+    shift(); reg3::subcube_count = argi();
+    }
+  else if(argis("-bch-subcubes")) {
+    PHASEFROM(2);
+    stop_game();
+    set_variation(eVariation::bch);
+    shift(); reg3::subcube_count = argi();
+    }
+  else if(argis("-bch-oct")) {
+    PHASEFROM(2);
+    stop_game();
+    set_variation(eVariation::bch_oct);
+    shift(); reg3::subcube_count = argi();
+    }
+  else if(argis("-coxeter")) {
+    PHASEFROM(2);
+    stop_game();
+    set_variation(eVariation::coxeter);
+    shift(); reg3::coxeter_param = argi();
+    }
+  #endif
+  #endif
   else return 1;
   return 0;
   }
