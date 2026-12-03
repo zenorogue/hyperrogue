@@ -4,13 +4,15 @@ namespace hr {
 
 EX namespace wfc {
 
-typedef map<vector<eWall>, short> wfc_data;
+typedef map<vector<eWall>, short> compressed_wfc_data;
+
+typedef map<vector<eWall>, int> wfc_data;
 
 wfc_data probs;
 
-typedef pair<const vector<eWall>, short> probdata;
+typedef pair<const vector<eWall>, int> probdata;
 
-wfc_data gen_decompressed(const wfc_data& data) {
+wfc_data gen_decompressed(const compressed_wfc_data& data) {
   wfc_data res;
   for(auto& d: data) {
     auto cur = d.first;
@@ -22,8 +24,8 @@ wfc_data gen_decompressed(const wfc_data& data) {
   return res;
   }
 
-wfc_data gen_compressed(const wfc_data& data) {
-  wfc_data res;
+compressed_wfc_data gen_compressed(const wfc_data& data) {
+  compressed_wfc_data res;
   for(auto& d: data) {
     vector<eWall> cur = d.first;
     vector<eWall> best = d.first;
@@ -31,30 +33,11 @@ wfc_data gen_compressed(const wfc_data& data) {
       for(int k=2; k<isize(cur); k++) swap(cur[k-1], cur[k]);
       if(cur < best) best = cur;
       }
-    res[best] += d.second;
+    int nv = res[cur] + d.second;
+    if(nv > 32767) throw hstream_exception("integer overflow");
+    res[best] = nv;
     }
   return res;
-  }
-
-void hwrite(hstream& hs, wfc_data& data) {
-  int siz = isize(data);
-  hr::hwrite(hs, siz);
-  for(auto p: data) {
-    hr::hwrite<char>(hs, isize(p.first));
-    for(auto c: p.first) hr::hwrite<char>(hs, c);
-    hr::hwrite<short>(hs, p.second);
-    }
-  }
-
-void hread(hstream& hs, wfc_data& data) {
-  data.clear();
-  int qty = hs.get<int>();
-  for(int i=0; i<qty; i++) {
-    vector<eWall> w;
-    w.resize(hs.get<char>());
-    for(auto& c: w) c = eWall(hs.get<char>());
-    data[w] = hs.get<short>();
-    }
   }
 
 EX void load_probs() {
@@ -170,7 +153,7 @@ wfc_data renumerate(const wfc_data& d, int sides) {
 
 wfc_data& eclectic_data(cell *c) {
   if(!use_eclectic) return probs;
-  static wfc_data d = gen_decompressed(deserialize<wfc_data>(decompress_string(eclectic_c)));
+  static wfc_data d = gen_decompressed(deserialize<compressed_wfc_data>(decompress_string(eclectic_c)));
   if(geometry == gNormal && !PURE) return d;
   static wfc_data renumerated[FULL_EDGE+1];
   auto& d1 = renumerated[int(c->type)];
