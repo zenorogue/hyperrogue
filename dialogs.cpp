@@ -285,6 +285,7 @@ EX namespace dialog {
     colork = dialogcolor_key;
     colorv = dialogcolor_value;
     scale = 100;
+    key = 0;
     }
 
   EX void addSlider(double d1, double d2, double d3, key_type key) {
