@@ -771,34 +771,29 @@ EX namespace dialog {
     dfspace = dfsize * 5/4;
     odfspace = dfspace;
     
-    dcenter = vid.xres/2;
     dwidth = vid.xres;
 
     if(current_display->sidescreen) {
-      if(side_on_squareish) {
+      if(side_on_squareish)
         dwidth = vid.xres / 2;
-        dcenter = vid.xres * .75;
-        }
-      else {
-        dwidth = vid.xres - current_display->xcenter * 2;
-        dcenter = vid.xres - dwidth / 2;
-        }
+      else
+        dwidth = max(vid.xres - current_display->xcenter * 2, vid.xres / 10);
       }
-    else if(cmode & sm::DIALOG_OFFMAP) {
+    else if(cmode & sm::DIALOG_OFFMAP)
       dwidth = vid.xres / 3;
-      dcenter = vid.xres * 5 / 6;
-      }
+
+    dcenter = vid.xres - dwidth / 2;
     
     measure();
     
-    while(tothei > vid.yres - 5 * vid.fsize) {
+    while(tothei > vid.yres - 5 * vid.fsize && dfsize > 1) {
       int adfsize = int(dfsize * sqrt((vid.yres - 5. * vid.fsize) / tothei));
       if(adfsize < dfsize-1) dfsize = adfsize + 1;
       else dfsize--;
       odfspace = dfspace = dfsize * 5/4;
       measure();
       }
-    while(dialogwidth > dwidth) {
+    while(dialogwidth > dwidth && dfsize > 1) {
       int adfsize = int(dfsize * sqrt(vid.xres * 1. / dialogwidth));
       if(adfsize < dfsize-1) dfsize = adfsize + 1;
       else dfsize--;

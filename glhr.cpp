@@ -748,6 +748,30 @@ void init() {
   #endif
   }
 
+#if HDR
+template<class T> struct gldata {
+  const T* data;
+  #if CAP_VERTEXBUFFER
+  size_t s;
+  #endif
+  const T& operator [] (int i) const { return data[i]; }
+  #if CAP_VERTEXBUFFER
+  size_t size() const { return s; }
+  #endif
+  gldata(const T* _data, size_t _s) : data(_data)
+    #if CAP_VERTEXBUFFER
+    , s(_s)
+    #endif
+    {}
+
+  gldata(const vector<T>& v) : gldata(v.data(), v.size()) {}
+  template<int N> gldata(const array<T,N>& v) : gldata(v.data(), N) {}
+  // temporary variables are not allowed
+  gldata(vector<T>&& x) = delete;
+  template<int N> gldata(const array<T,N>&& x) = delete;
+  };
+#endif
+
 #if CAP_VERTEXBUFFER
 template<class T> void bindbuffer(T& v) {
   if(current_vertices == buffered_vertices || current_vertices == nullptr) {
@@ -760,13 +784,13 @@ template<class T> void bindbuffer(T& v) {
 #define PTR(attrib, q, field) \
   glVertexAttribPointer(attrib, q, GL_FLOAT, GL_FALSE, sizeof(v[0]), (void*) ((char*) &v[0].field - (char*) &v[0]));
 
-EX void bindbuffer_vertex(vector<glvertex>& v) {
+EX void bindbuffer_vertex(gldata<glvertex> v) {
   bindbuffer(v);
   }
 
 #endif
 
-EX void vertices(const vector<glvertex>& v, int vshift IS(0)) {
+EX void vertices(gldata<glvertex> v, int vshift IS(0)) {
   #if CAP_VERTEXBUFFER
   if(&v[0] == buffered_vertices) {
     if(&v[0] == current_vertices) return;
@@ -787,7 +811,7 @@ EX void vertices(const vector<glvertex>& v, int vshift IS(0)) {
   #endif
   }
 
-EX void vertices_texture(const vector<glvertex>& v, const vector<glvertex>& t, int vshift IS(0), int tshift IS(0)) {
+EX void vertices_texture(gldata<glvertex> v, gldata<glvertex> t, int vshift IS(0), int tshift IS(0)) {
   #if CAP_VERTEXBUFFER
   int q = min(isize(v)-vshift, isize(t)-tshift);
   vector<textured_vertex> tv(q);
@@ -806,7 +830,7 @@ EX void vertices_texture(const vector<glvertex>& v, const vector<glvertex>& t, i
   #endif
   }
 
-EX void vertices_texture_color(const vector<glvertex>& v, const vector<glvertex>& t, const vector<glvertex>& c, int vshift IS(0), int tshift IS(0)) {
+EX void vertices_texture_color(gldata<glvertex> v, gldata<glvertex> t, gldata<glvertex> c, int vshift IS(0), int tshift IS(0)) {
   #if CAP_VERTEXBUFFER
   int q = min(isize(v)-vshift, isize(t)-tshift);
   vector<ct_vertex> tv(q);
@@ -832,7 +856,7 @@ EX void vertices_texture_color(const vector<glvertex>& v, const vector<glvertex>
   #endif
   }
 
-EX void prepare(vector<colored_vertex>& v) {
+EX void prepare(gldata<colored_vertex> v) {
   #if CAP_VERTEXBUFFER
   bindbuffer(v);
   PTR(aPosition, SHDIM, coords);
@@ -850,7 +874,7 @@ EX void prepare(vector<colored_vertex>& v) {
   #endif
   }
 
-EX void prepare(vector<textured_vertex>& v) {
+EX void prepare(gldata<textured_vertex> v) {
   #if CAP_VERTEXBUFFER
   bindbuffer(v);
   PTR(aPosition, SHDIM, coords);
@@ -869,7 +893,7 @@ EX void prepare(vector<textured_vertex>& v) {
   // color2(col);
   }
 
-EX void prepare(vector<ct_vertex>& v) {
+EX void prepare(gldata<ct_vertex> v) {
   #if CAP_VERTEXBUFFER
   bindbuffer(v);
   PTR(aPosition, SHDIM, coords);
@@ -890,7 +914,7 @@ EX void prepare(vector<ct_vertex>& v) {
   #endif
   }
 
-EX void store_in_buffer(vector<glvertex>& v) {
+EX void store_in_buffer(gldata<glvertex> v) {
 #if CAP_VERTEXBUFFER
   if(!buf_buffered) {
     printf("no buffer yet\n");
@@ -929,7 +953,7 @@ EX void set_linewidth(ld lw) {
     }
   }
 
-EX void switch_to_text(const vector<glvertex>& v, const vector<glvertex>& t) {
+EX void switch_to_text(gldata<glvertex> v, gldata<glvertex> t) {
   current_display->next_shader_flags = GF_TEXTURE;
   dynamicval<eModel> pm(pmodel, mdPixel);
   if(!svg::in) current_display->set_all(0, 0);
