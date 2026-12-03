@@ -1352,7 +1352,7 @@ void draw_s2xe(dqi_poly *p) {
       add_s2xe_triangle(v);
       }
     npoly.cnt = isize(glcoords);
-    npoly.gldraw();        
+    if(npoly.cnt) npoly.gldraw();        
     }
   else draw_s2xe0(p);
   }
