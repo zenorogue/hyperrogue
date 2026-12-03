@@ -1055,6 +1055,7 @@ EX string find_file(string s) {
   char *path = SDL_GetBasePath();
   if(path) {
     string bpath = path;
+    SDL_free(path);
     if(file_exists(s1 = bpath + s)) return s1;
     }
 #endif

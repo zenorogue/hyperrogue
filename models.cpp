@@ -135,10 +135,10 @@ projection_configuration::projection_configuration() {
   back_and_front = 0;
   dualfocus_autoscale = false;
   axial_angle = 90;
-  ptr_model_orientation = new trans23;
-  ptr_ball = new transmatrix;
+  ptr_model_orientation = make_shared<trans23>();
+  ptr_ball = make_shared<transmatrix>();
   *ptr_ball = cspin(2, 1, 20._deg);
-  ptr_camera = new transmatrix; *ptr_camera = Id;
+  ptr_camera = make_shared<transmatrix>(); *ptr_camera = Id;
   offside = 0; offside2 = M_PI;
   small_hyperboloid = false;
   }

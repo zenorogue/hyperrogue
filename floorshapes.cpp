@@ -1159,7 +1159,7 @@ void draw_shape_for_texture(floorshape* sh) {
     if(bright < 0) bright = 0;
     if(alpha > 255) alpha = 255;
     if(alpha < 0) alpha = 0;
-    return bright * 0x1010100 + alpha;
+    return bright * 0x1010100u + alpha;
     };
 
   dynamicval<ld> v(vid.linewidth, vid.linewidth);
@@ -1174,14 +1174,15 @@ void draw_shape_for_texture(floorshape* sh) {
     queuecurve(shiftless(Id), 0x000000FF, brightalpha(255 - sh->pstrength * tp.escher_strength, 255), PPR::WATERLEVEL_TOP);
     }
 
-  vid.linewidth = tp.escher_width;
-  poly_outline = brightalpha(255 - sh->pstrength * tp.escher_strength2, 255);
+  if(1) {
+    dynamicval<ld> v(vid.linewidth, tp.escher_width);
+    poly_outline = brightalpha(255 - sh->pstrength * tp.escher_strength2, 255);
 
-  for(int a=-1; a<=1; a++)
-  for(int b=-1; b<=1; b++)
-    queuepoly(shiftless(eupush(gx+a, gy+b)), sh->b[0], 0xFFFFFFFF);
+    for(int a=-1; a<=1; a++)
+    for(int b=-1; b<=1; b++)
+      queuepoly(shiftless(eupush(gx+a, gy+b)), sh->b[0], 0xFFFFFFFF);
+    }
 
-  vid.linewidth = 0;
   if(sh == &cgi.shCrossFloor) {
     queuepoly(shiftless(eupush(gx, gy) * spin(45._deg)), cgi.shCross, 0x808080FF);
     }

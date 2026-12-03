@@ -525,6 +525,17 @@ typedef Uint16 texturepixel;
 int curx = 0, cury = 0, theight = 0;
 texturepixel fontpixels[FONTTEXTURESIZE][FONTTEXTURESIZE];
 
+
+// char_strings['a'] = "a", etc.
+static const std::array<char[2], UCHAR_MAX + 1> char_strings = []() {
+    std::array<char[2], UCHAR_MAX + 1> temp{};
+    for (size_t i = 0; i <= UCHAR_MAX; ++i) {
+        temp[i][0] = (unsigned char)i;
+        temp[i][1] = '\0';
+    }
+    return temp;
+}();
+
 void sdltogl(SDL_Surface *txt, glfont_t& f, int ch) {
 #if CAP_TABFONT
   if(ch < 32) return;
@@ -642,7 +653,7 @@ EX void init_glfont(int size) {
 
       for(int j=0; j<isize(dialog::latin_letters); j++)
         if(s[0] == dialog::foreign_letters[2*j] && s[1] == dialog::foreign_letters[2*j+1])
-          f.reps[ch] = strdup((string("") + char(dialog::latin_letters[j])).c_str());
+          f.reps[ch] = char_strings[(unsigned char)dialog::latin_letters[j]];
       }
 
     }
@@ -1305,8 +1316,8 @@ EX bool need_to_apply_screen_settings() {
 
 EX void close_renderer() {
   #if SDLVER >= 2
-  if(s_renderer) SDL_DestroyRenderer(s_renderer), s_renderer = nullptr;
   if(s_texture) SDL_DestroyTexture(s_texture), s_texture = nullptr;
+  if(s_renderer) SDL_DestroyRenderer(s_renderer), s_renderer = nullptr;
   if(s) SDL_DestroySurface(s), s = nullptr;
   if(s_software_renderer) SDL_DestroyRenderer(s_software_renderer), s_software_renderer = nullptr;
   #endif
@@ -1458,6 +1469,7 @@ EX void setvideomode() {
   #endif
   
   #if SDLVER >= 2
+  if(s_texture) SDL_DestroyTexture(s_texture), s_texture = nullptr;
   if(s_renderer) SDL_DestroyRenderer(s_renderer), s_renderer = nullptr;
   #endif
 
@@ -1503,8 +1515,6 @@ EX void setvideomode() {
     }
   
   #if SDLVER >= 2
-  if(s_renderer) SDL_DestroyRenderer(s_renderer), s_renderer = nullptr;
-
   #if SDLVER >= 3
   s_renderer = SDL_CreateRenderer(s_window, nullptr);
   SDL_SetRenderVSync(s_renderer, vid.current_vsync ? 1 : SDL_RENDERER_VSYNC_DISABLED);
@@ -1514,7 +1524,6 @@ EX void setvideomode() {
 
   SDL_GetCurrentRenderOutputSize(s_renderer, &vid.xres, &vid.yres);
   
-  if(s_texture) SDL_DestroyTexture(s_texture), s_texture = nullptr;
   s_texture = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, vid.xres, vid.yres);
   
   if(s) SDL_DestroySurface(s), s = nullptr;
@@ -1597,7 +1606,7 @@ fontdata::~fontdata() {
     font[i] = nullptr;
     }
 #endif
-#if CAL_GLFONT
+#if CAP_GLFONT
   for(int i=0; i<=max_glfont_size; i++) if(glfont[i]) {
     delete glfont[i];
     glfont[i] = nullptr;
