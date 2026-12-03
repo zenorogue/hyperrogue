@@ -596,7 +596,7 @@ EX void init_glfont(int size) {
   char str[2]; str[1] = 0;
   
   SDL_Color white;
-  white.r = white.g = white.b = 255;
+  white.r = white.g = white.b = white.a = 255;
 #endif
 
   for(int y=0; y<FONTTEXTURESIZE; y++)
