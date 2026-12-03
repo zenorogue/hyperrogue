@@ -1612,7 +1612,7 @@ void celldrawer::draw_features() {
     case waRose: {
       aura_color = wcol;
       wcol <<= 1;
-      if(c->cpdist > 5)
+      if(c->cpdist > roserange())
         wcol = 0xC0C0C0;
       else if(rosephase == 7)
         wcol = 0xFF0000;

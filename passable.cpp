@@ -661,6 +661,12 @@ EX bool withRose(cell *cfrom, cell *cto) {
   return true;
   }
 
+EX int roserange() {
+  int g = gamerange();
+  if(g <= 5) return g - 1;
+  return g - 2;
+  }
+
 EX void buildRosemap() {
 
   rosephase++; rosephase &= 7;
@@ -669,7 +675,7 @@ EX void buildRosemap() {
     rosewave++;
     for(int k=0; k<isize(dcal); k++) {
       cell *c = dcal[k];
-      if(c->wall == waRose && c->cpdist <= gamerange() - 2) 
+      if(c->wall == waRose && c->cpdist <= roserange()) 
         rosemap[c] = rosewave * 8 + 2;
       }
     }
