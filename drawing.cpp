@@ -1142,7 +1142,7 @@ ld get_width(dqi_poly* p) {
   if((p->flags & POLY_FORCEWIDE) || pmodel == mdPixel)
     return p->linewidth;
   else if(p->flags & POLY_PRECISE_WIDE) {
-    ld maxwidth = 0;
+    ld maxwidth = 1e-6; // OpenGL produces an error on glLineWidth(0) so we make sure it is greater than zero
     for(int i=0; i<p->cnt; i++) {
       shiftpoint h1 = p->V * glhr::gltopoint((*p->tab)[p->offset+i]);
       maxwidth = max(maxwidth, linewidthat(h1));
