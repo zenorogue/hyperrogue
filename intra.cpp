@@ -331,10 +331,9 @@ EX connection_data* find_connection(int a, int b) {
 EX void switch_to(int id) {
   if(current == id) return;
   dynamicval<bool> is(switching, true);
-  data[current].gd.storegame();
+  switch_game(data[current].gd, data[id].gd);
   current = id;
   ginf[gProduct] = data[current].gi;
-  data[current].gd.restoregame();
   }
 
 void connect_portal_1(cellwalker cw1, cellwalker cw2, int spin) {
@@ -442,7 +441,7 @@ EX void become() {
   dynamicval<bool> is(switching, true);
   if(intra::in) {
     /* let them add more spaces in this case */
-    data[current].gd.storegame();
+    record_and_stop(data[current].gd);
     intra::in = false;
     return;
     }
@@ -457,7 +456,7 @@ EX void become() {
     currentmap->wall_offset(c);
   for(cell *c: ac) c->item = itNone;
   data.emplace_back();
-  data.back().gd.storegame();
+  record_and_stop(data.back().gd);
   data.back().gi = ginf[gProduct];
   generate_sample_list_for_current();
   sightranges[geometry] = 10;
@@ -468,7 +467,7 @@ EX void start(int id IS(0)) {
   in = true;
   current = id;
   dynamicval<bool> is(switching, true);
-  data[current].gd.restoregame();
+  restore(data[current].gd);
   ginf[gProduct] = data[current].gi;
 
   again:
@@ -921,12 +920,11 @@ EX void kill(int id) {
 EX void erase_all_maps() {
   println(hlog, "erase_all_maps called");
   dynamicval<bool> is(switching, true);
-  data[current].gd.storegame();
   in = false;
   for(int i=0; i<isize(data); i++) {
+    switch_game(data[current].gd, data[i].gd);
     current = i;
     ginf[gProduct] = data[i].gi;
-    data[i].gd.restoregame();
     clearCellMemory();
     }
   intra_id.clear();

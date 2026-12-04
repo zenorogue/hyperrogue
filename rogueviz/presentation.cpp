@@ -610,9 +610,14 @@ vector<slide> rvslides_default = {
 map<string, gamedata> switch_gd;
 
 EX void switch_game(string from, string to) {
-  if(game_active) switch_gd[from].storegame();
+  if(game_active && switch_gd.count(to)) {
+    switch_game(switch_gd[from], switch_gd[from]);
+    switch_gd.erase(to);
+    return;
+    }
+  if(game_active) record_and_stop(switch_gd[from]);
   if(switch_gd.count(to)) {
-    switch_gd[to].restoregame();
+    restore(switch_gd[to]);
     switch_gd.erase(to);
     }
   }

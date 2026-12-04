@@ -9,99 +9,142 @@
 namespace hr {
 
 #if HDR
-/** gamedata structure, for recording the game data in memory temporarily */
+
+
+/** gamedata structure, for recording the game data in memory temporarily -- the main functions are record_and_stop, switch_out and switch_to */
 struct gamedata {
+
+  /** we keep mode as an attribute so no need to give it as an argument to functions */
+  enum class gdmode { record_and_stop, switch_out, switch_to } mode;
+
+  /** the engine for all three main functions */
+  void all();
+
   /** important parameters should be visible */
   eGeometry geo;
   eVariation var;
   eLand specland;
+  vector<hrmap*> maps;
   bool active;
+
   /** other properties are recorded here */
   vector<char> record;
-  int index, mode;
-  void storegame();
-  void restoregame();
-  template<class T> void store(T& x) {
+  int index;
+
+  bool storing() { return among(mode, gdmode::record_and_stop, gdmode::switch_out); }
+  bool unstoring() { return mode == gdmode::switch_to; }
+
+  template<class T> void act(T& x) {
     int ssize = sizeof(x);
     if(ssize & 7) ssize = (ssize | 7) + 1;
-    if(mode == 0) {
+    if(mode == gdmode::record_and_stop) {
+      record.resize(index+ssize);
+      ::new (&record[index]) T(x);
+      }
+    if(mode == gdmode::switch_out) {
       record.resize(index+ssize);
       ::new (&record[index]) T(std::move(x));
       }
-    else {
+    if(mode == gdmode::switch_to) {
       T& at = *((T*) (void*) &(record[index]));
       x = std::move(at);
       at.~T();
       }
     index += ssize;
     }
-  template<class T> void store_ptr(T& x) {
-    if(mode == 0) {
+  template<class T> void act_ptr(T& x) {
+    if(mode == gdmode::record_and_stop) {
       T* copy = new T(x);
-      store(copy);
+      act(copy);
       }
-    else {
+    if(mode == gdmode::switch_out) {
+      T* copy = new T(std::move(x));
+      act(copy);
+      }
+    if(mode == gdmode::switch_to) {
       T* copy = nullptr;
-      store(copy);
+      act(copy);
       x = std::move(*copy);
       delete copy;
       }
     }
+
+  /** old name, for backward compatibility */
+  template<class T> void store(T& x) { act(x); }
   };
 #endif
 
+/** copy the current game to this, stopping the current game if one is active (since the game is stopped, the maps are actually moved) */
+EX void record_and_stop(gamedata &gd) {
+  gd.mode = gamedata::gdmode::record_and_stop; gd.all();
+  }
+
+/** move this to the current game */
+EX void restore(gamedata &gd) {
+  stop_game(); gd.mode = gamedata::gdmode::switch_to; gd.all();
+  }
+
+/** move the current game to this */
+EX void switch_game(gamedata &where_to_store, gamedata &what_to_load) {
+  if(&where_to_store == &what_to_load) return;
+  where_to_store.mode = gamedata::gdmode::switch_out; where_to_store.all();
+  restore(what_to_load);
+  }
+
 void gamedata_all(gamedata& gd) {
   gd.index = 0;
-  gd.store(firstland);
-  gd.store(currentmap);
-  gd.store(cwt);
-  gd.store(allmaps);
-  gd.store(dl_list);
-  gd.store(shmup::on);
-  gd.store(land_structure);
-  gd.store(*current_display);
-  gd.store(cgip);
-  if(gd.mode == 0) cgip->use_count++;
-  if(gd.mode != 0) cgip->use_count--;
-  gd.store(hybrid::underlying);
-  gd.store(hybrid::csteps);
+  gd.act(firstland);
+  gd.act(currentmap);
+  gd.act(cwt);
+  gd.act(dl_list);
+  gd.act(shmup::on);
+  gd.act(land_structure);
+  gd.act(*current_display);
+  gd.act(cgip);
+  if(gd.storing()) cgip->use_count++;
+  if(gd.unstoring()) cgip->use_count--;
+  gd.act(hybrid::underlying);
+  gd.act(hybrid::csteps);
   if(mhybrid && hybrid::underlying_cgip) {
-    if(gd.mode == 0) hybrid::underlying_cgip->use_count++;
-    if(gd.mode != 0) hybrid::underlying_cgip->use_count--;
+    if(gd.storing()) hybrid::underlying_cgip->use_count++;
+    if(gd.unstoring()) hybrid::underlying_cgip->use_count--;
     }
-  gd.store(hybrid::underlying_cgip);
-  gd.store_ptr(vid.projection_config);
-  gd.store_ptr(vid.rug_config);
-  gd.store(vid.yshift);
-  gd.store(vid.plevel_factor);
-  gd.store(vid.binary_width);
-  gd.store(sightrange_bonus);
-  gd.store(genrange_bonus);
-  gd.store(gamerange_bonus);
-  gd.store(targets);
-  gd.store(ccolor::rwalls);
-  if(GOLDBERG) gd.store(gp::param);
+  gd.act(hybrid::underlying_cgip);
+  gd.act_ptr(vid.projection_config);
+  gd.act_ptr(vid.rug_config);
+  gd.act(vid.yshift);
+  gd.act(vid.plevel_factor);
+  gd.act(vid.binary_width);
+  gd.act(sightrange_bonus);
+  gd.act(genrange_bonus);
+  gd.act(gamerange_bonus);
+  gd.act(targets);
+  gd.act(ccolor::rwalls);
+  if(GOLDBERG) gd.act(gp::param);
   callhooks(hooks_gamedata, &gd);
   }
 
-void gamedata::storegame() {
-  geo = geometry;
-  var = variation;
-  specland = specialland;
-  active = game_active;
-  record.clear();
-  mode = 0;
-  gamedata_all(*this);
-  game_active = false;
-  }
+void gamedata::all() {
+  if(storing()) {
+    geo = geometry;
+    var = variation;
+    specland = specialland;
+    active = game_active;
+    record.clear();
+    gamedata_all(*this);
 
-void gamedata::restoregame() {
-  geometry = geo;
-  variation = var;
-  specialland = specland;
-  game_active = active;
-  mode = 1;
-  gamedata_all(*this);
+    swap(maps, allmaps);
+    currentmap = nullptr;
+    game_active = false;
+    }
+  if(unstoring()) {
+    geometry = geo;
+    variation = var;
+    specialland = specland;
+    game_active = active;
+    swap(maps, allmaps);
+    gamedata_all(*this);
+    }
   }
 
 EX hookset<void(gamedata*)> hooks_gamedata;
@@ -114,13 +157,12 @@ EX namespace gamestack {
   
   EX void push() {
     gd.emplace_back();
-    gd.back().storegame();
+    record_and_stop(gd.back());
     }
     
   EX void pop() {
     if(!pushed()) return;
-    if(game_active) stop_game();
-    gd.back().restoregame();
+    restore(gd.back());
     gd.pop_back();
     }
   
@@ -177,9 +219,8 @@ EX namespace dual {
       // gamedata has shmup::on because tutorial needs changing it, but dual should keep it fixed
       dynamicval<bool> smon(shmup::on);
       player_orientation[currently_loaded] = get_orientation();
-      dgd[currently_loaded].storegame();
+      switch_game(dgd[currently_loaded], dgd[k]);
       currently_loaded = k;
-      dgd[currently_loaded].restoregame();
       }
     }
   
@@ -319,11 +360,11 @@ EX namespace dual {
       #endif
       check_cgi();
       cgi.require_basics();
-      dgd[s].storegame();
+      record_and_stop(dgd[s]);
       }
     
     currently_loaded = 0;
-    dgd[0].restoregame();
+    restore(dgd[0]);
     state = 1;
     }
   
