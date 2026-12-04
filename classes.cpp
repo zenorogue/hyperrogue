@@ -733,7 +733,7 @@ EX vector<eLand> randlands = {
   };
 
 #if HDR
-enum eGeometry {
+enum eGeometry : int {
   gNormal, gEuclid, gSphere, gElliptic, gZebraQuotient, gFieldQuotient, gTorus, gOctagon, g45, g46, g47, gSmallSphere, gTinySphere, gEuclidSquare, gSmallElliptic, 
   gKleinQuartic, gBolza, gBolza2, gMinimal, gBinaryTiling, gArchimedean, 
   gMacbeath, gBring, gSchmutzM2, gSchmutzM3, gCrystal, gOctahedron, 
