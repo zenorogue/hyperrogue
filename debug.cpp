@@ -859,7 +859,23 @@ int read_cheat_args() {
   else if(argis("-lands")) {
     PHASEFROM(2);
     stop_game();
-    shift(); land_structure = (eLandStructure) (argi());
+    shift();
+    string s = args();
+    if(s == "nice") land_structure = lsNiceWalls;
+    else if(s == "chaos") land_structure = lsChaos;
+    else if(s == "patch") land_structure = lsPatchedChaos;
+    else if(s == "total") land_structure = lsTotalChaos;
+    else if(s == "chaosrw") land_structure = lsChaosRW;
+    else if(s == "wallchaos") land_structure = lsWallChaos;
+    else if(s == "single") land_structure = lsSingle;
+    else if(s == "nowall") land_structure = lsNoWalls;
+    else if(s == "horo") land_structure = lsHorodisks;
+    else if(s == "voronoi") land_structure = lsVoronoi;
+    else if(s == "landscape") land_structure = lsLandscape;
+    else if(s == "cross") land_structure = lsCrossWalls;
+    else if(s == "vine") land_structure = lsVineWalls;
+    else if(s == "cursed") land_structure = lsCursedWalls;
+    else land_structure = (eLandStructure) (argi());
     }
   else if(argis("-fix")) {
     PHASE(1);
