@@ -842,11 +842,11 @@ void display_data::set_projection(int ed, ld shift) {
       pp = glhr::tmtogl_transpose(NLP) * pp;
 
     if(get_shader_flags() & SF_ORIENT) {
-      for(int a=0; a<4; a++)  {
+      for(int a=0; a<MXDIM; a++) {
         hyperpoint row;
-        for(int b=0; b<4; b++) row[b] = pp[a][b];
+        for(int b=0; b<MXDIM; b++) row[b] = pp[a][b];
         models::scr_to_ori(row);
-        for(int b=0; b<4; b++) pp[a][b] = row[b];
+        for(int b=0; b<MXDIM; b++) pp[a][b] = row[b];
         }
       }
     
