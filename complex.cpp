@@ -1701,6 +1701,20 @@ EX namespace mirror {
 
 EX namespace hive {
 
+  EX int density() {
+    if(ls::tame_chaos())
+      return 1000;
+    if(ls::any_chaos())
+      return 10;
+    if(ls::horodisk_structure())
+      return 50;
+    if(ls::hv_structure())
+      return 10;
+    if(geometry == gNormal && BITRUNCATED)
+      return 2; // Too low IMO. But do not change
+    return 10;
+    }
+
   EX int hivehard() {
     return items[itRoyalJelly] + hardness_empty();
     // 0, 5, 40, 135
