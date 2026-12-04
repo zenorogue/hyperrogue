@@ -493,8 +493,8 @@ int read_legacy_args_anim() {
   using namespace anims;
   using namespace arg;
   ld movement_angle, shift_angle, rug_angle; /* TODO link to anims::angle's */
+
   if(0);
-  TOGGLE('7', PURE, set_variation(PURE ? eVariation::bitruncated : eVariation::pure))
   else if(argis("-animperiod")) {
     PHASEFROM(2); shift_arg_formula(period);
     }
@@ -618,6 +618,16 @@ int read_legacy_args_anim() {
   else if(argis("-no-stamp")) {
     debug_stamps.flip();
     }
+  else return 1;
+  return 0;
+  }
+
+int read_legacy_args_variation() {
+  using namespace anims;
+  using namespace arg;
+
+  if(0);
+  TOGGLE('7', PURE, set_variation(PURE ? eVariation::bitruncated : eVariation::pure))
   #if CAP_GP
   else if(argis("-gp")) {
     PHASEFROM(2);
@@ -683,7 +693,7 @@ int read_legacy_args_anim() {
   return 0;
   }
 
-auto ah_legacy = addHook(hooks_args, 0, read_legacy_args) + addHook(hooks_args, 0, read_legacy_args_anim);
+auto ah_legacy = addHook(hooks_args, 0, read_legacy_args) + addHook(hooks_args, 0, read_legacy_args_anim) + addHook(hooks_args, 0, read_legacy_args_variation);
 #endif
 
 
