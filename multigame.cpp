@@ -37,7 +37,7 @@ struct gamedata {
     }
   template<class T> void store_ptr(T& x) {
     if(mode == 0) {
-      T* copy = new T(std::move(x));
+      T* copy = new T(x);
       store(copy);
       }
     else {
