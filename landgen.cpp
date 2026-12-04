@@ -3020,7 +3020,7 @@ EX void set_land_for_geometry(cell *c) {
   else if((cgflags & qFRACTAL)) setland(c, specialland);
   else if(euclid) setLandEuclid(c);
   else if(quotient) { setland(c, specialland); setLandQuotient(c); }
-  else if(sol) setLandSol(c);
+  else if(sol || nih) setLandSol(c);
   else if(nil) setLandNil(c);
   else if(weirdhyperbolic) setLandWeird(c);
   }

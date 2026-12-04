@@ -1706,20 +1706,34 @@ EX bool good_for_wall(cell *c) {
   return pseudohept(c);
   }
 
-EX bool walls_not_implemented() {
+EX bool hyperbolic_walls_not_implemented() {
   // if(WDIM == 3 && !PURE) return true;
   if(sphere || quotient || nonisotropic || aperiodic || experimental) return true;
   return WDIM == 3 && (cgflags & qIDEAL);
+  }
+
+EX bool walls_not_implemented() {
+  if(sol || nil || nih) return false;
+  if(euclid && !aperiodic && WDIM == 2) return false;
+  return hyperbolic_walls_not_implemented();
   }
 
 EX bool old_nice_walls() {
   return (geometry == gNormal && (PURE || BITRUNCATED)) || (geometry == gEuclid && !(INVERSE | IRREGULAR));
   }
 
-EX bool nice_walls_available() {
+EX bool nice_hyperbolic_walls_available() {
   if(mhybrid) return PIU(nice_walls_available());
   if(fake::in()) return FPIU(nice_walls_available());
+  if(euclid) return false;
   return WDIM == 2;
+  }
+
+EX bool nice_walls_available() {
+  if(nice_hyperbolic_walls_available()) return true;
+  if(euclid && !aperiodic && WDIM == 2) return true;
+  if(sol || nil || nih) return true;
+  return false;
   }
 
 EX void build_barrier_good(cell *c, eLand l IS(laNone)) {
@@ -1743,11 +1757,11 @@ EX void build_walls(cell *c, cell *from) {
   
   if(mhybrid) return;  /* Great Walls generated via the underlying geometry */
   
-  if(walls_not_implemented()) return; // walls not implemented here  
+  if(hyperbolic_walls_not_implemented()) return; // walls not implemented here  
 
   if(ls::chaoticity() >= 60) return;
   
-  if(nice_walls_available()) {
+  if(nice_hyperbolic_walls_available()) {
     if(ctof(c) && c->land == laMirror && !yendor::generating && hrand(I10000) < 6000) {
       build_barrier_good(c, laMirrored); 
       return;
