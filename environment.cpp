@@ -958,7 +958,7 @@ EX bool blocks_sight(cell *c, cell *last) {
     auto cw2 = mirror::reflect(cw);
     return blocks_sight(cw2.at, cw2.cpeek());
     }
-  if(invisfish && !isWateryOrBoat(c)) return true;
+  if(invisfish && !isWateryOrBoat(c) && c->cpdist > 1) return true;
   if(c->monst == passive_switch) return true;
   if(among(c->wall, waBigStatue, waMirror, waCloud, waThumperOff, waThumperOn, waExplosiveBarrel)) return c->cpdist > 1;
   if(snakelevel(c) == 3 && !(c->cpdist == 1 && snakelevel(cwt.at) >= 2)) return true;
