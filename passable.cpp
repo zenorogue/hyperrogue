@@ -272,8 +272,9 @@ EX bool passable(cell *w, cell *from, flagtype flags) {
     }
   if(isChasmy(w)) {
     if(in_gravity_zone(w)) ;
-    else if(!F(P_AETHER | P_FLYING | P_BLOW | P_JUMP1 | P_BULLET | P_DEADLY | P_REPTILE | P_IVY)) return false;
-    if(F(P_IVY) && from && isChasmy(from)) return false;
+    else if(F(P_AETHER | P_FLYING | P_BLOW | P_JUMP1 | P_BULLET | P_DEADLY | P_REPTILE)) ;
+    else if(F(P_IVY) && (from && !isChasmy(from))) ;
+    else return false;
     }
 
   if(w->wall == waRoundTable && from && from->wall != waRoundTable && (flags & P_ISPLAYER)) return true;
