@@ -542,6 +542,8 @@ EX namespace bt {
       }
 
     ~hrmap_binary() { if(origin) clearfrom(origin); }
+
+    bool get_pseudohept(cell *c) override;
     };
 
   EX hrmap *new_map() { return new hrmap_binary; }
@@ -851,7 +853,7 @@ EX namespace bt {
 auto bt_config = arg::add2("-btwidth", [] {arg::shift_arg_formula(vid.binary_width); });
 #endif
 
-EX bool pseudohept(cell *c) {
+bool hrmap_binary::get_pseudohept(cell *c) {
   switch(geometry) {
     case gBinary4:
       c->cmove(3);

@@ -2449,6 +2449,10 @@ struct hrmap_rulegen : hrmap {
     altmap::relspin(alt) = dir;
     return true;
     }
+
+  bool get_pseudohept(cell *c) override {
+    return arb::pseudohept(c);
+    }
   };
 
 EX vector<int> canonical_path_to(heptagon *h) {

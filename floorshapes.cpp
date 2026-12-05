@@ -379,9 +379,9 @@ void geometry_information::generate_floorshapes_for(int id, cell *c) {
   #if CAP_ARCM
   else if(arcm::in()) {
     if(BITRUNCATED)
-      siid = arcm::pseudohept(c), sidir = arcm::pseudohept(c) ? 0 : !arcm::pseudohept(c->cmove(0));
+      siid = pseudohept(c), sidir = pseudohept(c) ? 0 : !pseudohept(c->cmove(0));
     else if(geosupport_football() == 2)
-      siid = arcm::pseudohept(c), sidir = !arcm::pseudohept(c->cmove(0));
+      siid = pseudohept(c), sidir = !pseudohept(c->cmove(0));
     else
       siid = 1, sidir = 0;
     }

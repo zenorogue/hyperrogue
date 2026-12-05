@@ -98,6 +98,8 @@ public:
    *  returns PATTERN_INVALID if not implemented or impossible */
   virtual int pattern_value(cell *c) { return PATTERN_INVALID; }
 
+  virtual bool get_pseudohept(cell *c);
+
   virtual struct backed_map* get_backmap() { return nullptr; }
   };
 
@@ -116,6 +118,7 @@ struct hrmap_standard : hrmap, dim_listener {
   ld spin_angle(cell *c, int d) override;
   double spacedist(cell *c, int i) override;
   void find_cell_connection(cell *c, int d) override;
+  bool get_pseudohept(cell *c) override;
   int shvid(cell *c) override;
   hyperpoint get_corner(cell *c, int cid, ld cf) override;
   transmatrix master_relative(cell *c, bool get_inverse) override;
@@ -141,6 +144,10 @@ struct hrmap_hyperbolic : hrmap_standard {
   void virtualRebase(heptagon*& base, transmatrix& at) override;
   };
 #endif
+
+bool hrmap::get_pseudohept(cell *c) {
+  return pattern_threecolor(c) == 0;
+  }
 
 int hrmap_standard::pattern_value(cell *c) {
   if(&currfp == &fieldpattern::fp_invalid) return 0;
@@ -306,6 +313,20 @@ void hrmap::find_cell_connection(cell *c, int d) {
   heptagon *h2 = createStep(c->master, d);
   c->c.connect(d, h2->c7,c->master->c.spin(d), c->master->c.mirror(d));
   hybrid::link();
+  }
+
+bool hrmap_standard::get_pseudohept(cell *c) {
+  #if CAP_IRR
+  if(IRREGULAR) return irr::pseudohept(c);
+  #endif
+  #if CAP_GP
+  if(INVERSE) return gp::inverse_pseudohept(c);
+  if(GOLDBERG && gp_threecolor() == 2)
+    return gp::pseudohept_val(c) == 0;
+  if(GOLDBERG && gp_threecolor() == 1 && (S7&1) && (S3 == 3))
+    return gp::pseudohept_val(c) == 0;
+  #endif
+  return hrmap::get_pseudohept(c);
   }
 
 void hrmap_standard::find_cell_connection(cell *c, int d) {

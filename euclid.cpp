@@ -362,6 +362,10 @@ EX namespace euc {
       return T * xpush(-2*hdist0(h)) * spintox(h);
       }
 
+    bool get_pseudohept(cell *c) override {
+      if(WDIM == 3) return euc::pseudohept(c);
+      return hrmap_standard::get_pseudohept(c);
+      }
     };
   
   hrmap_euclidean* cubemap() {

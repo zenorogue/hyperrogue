@@ -455,6 +455,12 @@ EX namespace sn {
       while(coords[h1].second != coords[h2].second) front = front * adj(h1, up), back = iadj(h2, up) * back, h1 = h1->cmove(up), h2 = h2->cmove(up);
       return front * back;
       }
+
+    bool get_pseudohept(cell *c) override {
+      if(sol) return (c->master->emeraldval % 3 == 2) && (c->master->zebraval % 3 == 2) && (c->master->distance % 2);
+      if(nih) return c->master->zebraval % 3 == 2 && c->master->emeraldval % 2 == 1 && (c->master->distance % 2);
+      throw hr_exception("get_pseudohept in hrmap_solnih with neither sol nor nih");
+      }
     };
 
   EX pair<heptagon*,heptagon*> getcoord(heptagon *h) {
@@ -1086,6 +1092,10 @@ EX namespace nilv {
       for(int a=0; a<3; a++) p[a] = szgmod(p[a], nilperiod[a]);     
       return nisot::translate(mvec_to_point(p));
       }
+
+    bool get_pseudohept(cell *c) override {
+      return c->master->zebraval & c->master->emeraldval & c->master->fieldval & 1;
+      }
     };
 
   EX mvec get_coord(heptagon *h) { return ((hrmap_nil*)currentmap)->coords[h]; }
@@ -1561,6 +1571,11 @@ EX namespace hybrid {
       auto c1 = hybrid::get_where(c).first;
       return PIU ( currentmap->pattern_value(c1) );
       }
+
+    bool get_pseudohept(cell *c) override {
+      auto d = hybrid::get_where(c);
+      return PIU(pseudohept(d.first));
+      }
     };
   
   hrmap_hybrid* hmap() { return (hrmap_hybrid*) currentmap; }
@@ -1961,6 +1976,11 @@ EX namespace product {
         T = currentmap->ray_iadj(cw, i);
         });
       return T;
+      }
+
+    bool get_pseudohept(cell *c) override {
+      auto d = hybrid::get_where(c);
+      return (d.second & 1) && PIU(pseudohept(d.first));
       }
     };
 

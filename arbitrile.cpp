@@ -1655,6 +1655,9 @@ struct hrmap_arbi : hrmap {
     return normalize(C0 + (sh.vertices[id] - C0) * 3 / cf);
     }
 
+  bool get_pseudohept(cell *c) override {
+    return arb::pseudohept(c);
+    }
   };
 
 EX hrmap *new_map() { return new hrmap_arbi; }

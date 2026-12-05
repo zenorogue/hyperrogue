@@ -444,6 +444,10 @@ EX namespace fake {
       return Id;
       #endif
       }
+
+    bool get_pseudohept(cell *c) {
+      return FPIU(pseudohept(c));
+      }
     };
   
   EX hrmap* new_map() { return new hrmap_fake; }

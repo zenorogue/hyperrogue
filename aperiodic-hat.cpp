@@ -1181,16 +1181,15 @@ struct hrmap_hat : hrmap, dim_listener {
     clearfrom(origin);
     }
 
+  bool get_pseudohept(cell *c) override {
+    int id = get_hat_id(c);
+    return id == 0 || id == 6;
+    }
   };
 
 EX hrmap *new_map() { return new hrmap_hat; }
 
 hrmap_hat* hat_map() { return dynamic_cast<hrmap_hat*>(currentmap); }
-
-EX bool pseudohept(cell *c) {
-  int id = get_hat_id(c);
-  return id == 0 || id == 6;
-  }
 
 EX int get_hat_id(cell *c) {
   return FPIU(hat_map())->hat_id(c);

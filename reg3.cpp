@@ -819,6 +819,11 @@ EX namespace reg3 {
     int pattern_value(cell *c) override {
       return local_id[c].first;
       }
+
+    bool get_pseudohept(cell *c) override {
+      if(cgflags & qSINGLE) return true;
+      return false;
+      }
     };
 
   struct hrmap_quotient3 : hrmap_closed3 { };
@@ -1102,6 +1107,10 @@ EX namespace reg3 {
         }
       make_subconnections();
       }        
+
+    bool get_pseudohept(cell *c) override {
+      return false;
+      }
     };
 #endif
 
@@ -1236,6 +1245,12 @@ EX namespace reg3 {
           }
         }
       }
+
+    bool get_pseudohept(cell *c) override {
+      if(geometry == gField534)
+        return hr::celldistance(c, currentmap->gamestart()) & 1;
+      return false;
+      }
     };
 
   /** \brief homology cover of the Seifert-Weber space */
@@ -1343,6 +1358,10 @@ EX namespace reg3 {
             }
           }      
         make_subconnections();
+        }
+
+      bool get_pseudohept(cell *c) override {
+        return false;
         }
       };
     
@@ -1737,6 +1756,11 @@ EX namespace reg3 {
     int pattern_value(cell *c) override {
       return c->master->fieldval;
       }
+
+    bool get_pseudohept(cell *c) override {
+      heptagon *h = bm.where[c->master].first;
+      return (h->zebraval == 1) && (h->distance & 1);
+      }
     };
 
   EX int get_aid(cell *c) {
@@ -1829,6 +1853,25 @@ EX namespace reg3 {
       return iso_inverse(locations[h1->fieldval]) * locations[h2->fieldval];
       }
 
+    bool get_pseudohept(cell *c) override {
+      hyperpoint h = tC0(relative_matrix(c->master, getOrigin(), C0));
+      if(S7 == 12) {
+        hyperpoint h1 = cspin(0, 1, atan2(16, 69) + 45._deg) * h;
+        for(int i=0; i<4; i++) if(abs(abs(h1[i]) - .5) > .01) return false;
+        return true;
+        }
+      if(S7 == 8)
+        return h[3] >= .99 || h[3] <= -.99 || abs(h[3]) < .01;
+      if(cgi.loop == 3 && cgi.face == 3 && S7 == 4)
+        return c == gamestart();
+      if(cgi.loop == 4 && cgi.face == 3)
+        return abs(h[3]) > .9;
+      if(cgi.loop == 3 && cgi.face == 4)
+        return abs(h[3]) > .9;
+      if(cgi.loop == 5 && cgi.face == 3)
+        return abs(h[3]) > .99 || abs(h[0]) > .99 || abs(h[1]) > .99 || abs(h[2]) > .99;
+      return false;
+      }
     };
 
   EX const transmatrix& get_sphere_loc(int v) {
@@ -2206,6 +2249,12 @@ EX namespace reg3 {
         }
       return id;
       }
+
+    bool get_pseudohept(cell *c) override {
+      if(geometry == gSpace535)
+        return c->master->fieldval % 31 == 0;
+      return c->master->fieldval == 0;
+      }
     };
 
   vector<heptspin> starts = {nullptr};
@@ -2502,6 +2551,10 @@ EX namespace reg3 {
         }
       return id;
       }
+
+    bool get_pseudohept(cell *c) override {
+      return c->master->fieldval == 0;
+      }
     };
 
   struct hrmap_h3_rule_alt : hrmap {
@@ -2677,51 +2730,6 @@ EX int celldistance(cell *c1, cell *c2) {
   #else
   return 20;
   #endif
-  }
-
-EX bool pseudohept(cell *c) {
-  if(sphere) {
-    auto m = currentmap;
-    hyperpoint h = tC0(m->relative_matrix(c->master, m->getOrigin(), C0));
-    if(S7 == 12) {
-      hyperpoint h1 = cspin(0, 1, atan2(16, 69) + 45._deg) * h;
-      for(int i=0; i<4; i++) if(abs(abs(h1[i]) - .5) > .01) return false;
-      return true;
-      }
-    if(S7 == 8)
-      return h[3] >= .99 || h[3] <= -.99 || abs(h[3]) < .01; 
-    if(cgi.loop == 3 && cgi.face == 3 && S7 == 4)
-      return c == m->gamestart();
-    if(cgi.loop == 4 && cgi.face == 3)
-      return abs(h[3]) > .9;
-    if(cgi.loop == 3 && cgi.face == 4)
-      return abs(h[3]) > .9;
-    if(cgi.loop == 5 && cgi.face == 3)
-      return abs(h[3]) > .99 || abs(h[0]) > .99 || abs(h[1]) > .99 || abs(h[2]) > .99;
-    }
-  auto m = hypmap();
-  if(cgflags & qSINGLE) return true;
-  if(fake::in()) return FPIU(reg3::pseudohept(c));
-  // chessboard pattern in 534
-  if(geometry == gField534) 
-    return hr::celldistance(c, currentmap->gamestart()) & 1;
-  if(geometry == gCrystal344 || geometry == gCrystal534 || geometry == gSeifertCover)
-    return false;
-  if(quotient) return false; /* added */
-  auto mr = dynamic_cast<hrmap_h3_rule*> (currentmap);
-  if(mr) {
-    if(geometry == gSpace535) 
-      return c->master->fieldval % 31 == 0;
-    return c->master->fieldval == 0;
-    }
-  auto ms = dynamic_cast<hrmap_h3_subrule*> (currentmap);
-  if(ms) return c->master->fieldval == 0;
-  if(m && hyperbolic) {
-    heptagon *h = m->bm.where[c->master].first;
-    return (h->zebraval == 1) && (h->distance & 1);
-    }    
-  
-  return false;
   }
 
 EX void generate_cellrotations() {

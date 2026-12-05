@@ -860,6 +860,16 @@ struct hrmap_archimedean : hrmap {
     return hrmap::pattern_value(c);
     }
 
+  bool get_pseudohept(cell *c) override {
+    if(DUAL)
+      return !(c->master->rval0 & 3);
+    int id = id_of(c->master);
+    if(PURE)
+      return current.flags[id] & arcm::sfPH;
+    if(BITRUNCATED)
+      return id < current.N * 2;
+    return false;
+    }
   };
 
 EX hrmap *new_map() { return new hrmap_archimedean; }
@@ -1128,17 +1138,6 @@ bool archimedean_tiling::support_chessboard() {
   return N % 2 == 0;
   }
 
-EX bool pseudohept(cell *c) {
-  if(DUAL)
-    return !(c->master->rval0 & 3);
-  int id = id_of(c->master);
-  if(PURE) 
-    return current.flags[id] & arcm::sfPH;
-  if(BITRUNCATED)
-    return id < current.N * 2;
-  return false;
-  }
-
 EX bool chessvalue(cell *c) {
   if(DUAL)
     return c->master->rval1 - 1;
@@ -1151,7 +1150,7 @@ EX bool linespattern(cell *c) {
 
 EX int threecolor(cell *c) {
   if(current.have_ph)
-    return !arcm::pseudohept(c);
+    return !pseudohept(c);
   else if(PURE)
     return current.tilegroup[id_of(c->master)];
   else {

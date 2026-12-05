@@ -38,6 +38,9 @@ EX namespace inforder {
       return h1;
       }
 
+    bool get_pseudohept(cell *c) override {
+      return c->master->distance % 3 == 1;
+      }
     };
   
   EX hrmap* new_map() { return new hrmap_inforder; }  

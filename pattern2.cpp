@@ -39,7 +39,7 @@ EX int ctof012(cell *c) {
   return ishept(c)?1:ishex1(c)?0:2;
   }
 
-int gp_threecolor() {
+EX int gp_threecolor() {
   if(cgflags & qPORTALSPACE) return 0;
   if(!GOLDBERG) return 0;
   #if CAP_GP
@@ -1431,42 +1431,11 @@ EX int pattern_threecolor(cell *c) {
   return !ishept(c);
   }
   
-// returns ishept in the normal tiling;
-// in the 'pure heptagonal' tiling, returns true for a set of cells
-// which roughly corresponds to the heptagons in the normal tiling
+/** in the normal tiling, it returns true for heptagons, false otherwise.
+ *  In other tilings, tries to return something that matches the idea
+ */
 EX bool pseudohept(cell *c) {
-  #if CAP_IRR
-  if(IRREGULAR) return irr::pseudohept(c);
-  #endif
-  if(mhybrid) { auto d = hybrid::get_where(c); return ((!mproduct) || (d.second & 1)) && PIU(pseudohept(d.first)); }
-  #if CAP_BT
-  if(nil) return c->master->zebraval & c->master->emeraldval & c->master->fieldval & 1;
-  if(sol) return (c->master->emeraldval % 3 == 2) && (c->master->zebraval % 3 == 2) && (c->master->distance % 2);
-  if(nih) return c->master->zebraval % 3 == 2 && c->master->emeraldval % 2 == 1 && (c->master->distance % 2);
-  if(kite::in()) return kite::getshape(c->master) == kite::pDart;
-  if(hat::in()) return hat::pseudohept(c);
-  if(bt::in()) return bt::pseudohept(c);
-  #endif
-  if(S3 >= OINF) return c->master->distance % 3 == 1;
-  #if MAXMDIM == 4
-  if(WDIM == 3) {
-    if(geometry == gField435) return false;
-    else if(euc::in()) return euc::pseudohept(c);
-    else return reg3::pseudohept(c);
-    }
-  #endif
-  #if CAP_ARCM
-  if(arcm::in()) return arcm::pseudohept(c);
-  #endif
-  if(arb::in()) return arb::pseudohept(c);
-  #if CAP_GP
-  if(INVERSE) return gp::inverse_pseudohept(c);
-  if(GOLDBERG && gp_threecolor() == 2)
-    return gp::pseudohept_val(c) == 0;
-  if(GOLDBERG && gp_threecolor() == 1 && (S7&1) && (S3 == 3))
-    return gp::pseudohept_val(c) == 0;
-  #endif
-  return pattern_threecolor(c) == 0;
+  return currentmap->get_pseudohept(c);
   }
 
 /** like pseudohept, but return randomly if no pseudohept is available */

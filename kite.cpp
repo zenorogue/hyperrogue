@@ -366,6 +366,9 @@ struct hrmap_kite : hrmap {
     clearfrom(origin);
     }
 
+  bool get_pseudohept(cell *c) override {
+    return kite::getshape(c->master) == kite::pDart;
+    }
   };
 
 EX hrmap *new_map() { return new hrmap_kite; }
