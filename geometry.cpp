@@ -705,8 +705,9 @@ void compute_valence_and_degree(numberset& valence, numberset& degree) {
       break;
     case eVariation::unrectified:
       valence.can_be(S7);
+      if((gp::param.first + gp::param.second)&1) degree.can_be(S7);
       if(gp::param != gp::loc(1,0)) degree.can_be(S3);
-      if(gp::param != gp::loc(1,1)) valence.can_be(4);
+      if(gp::param != gp::loc(1,1) && gp::param != gp::loc(1,0)) valence.can_be(4);
       break;
     case eVariation::untruncated:
       valence.can_be(S7); degree.can_be(S3);
@@ -915,7 +916,10 @@ void geometry_information::prepare_basics() {
   
   generate_faces();
 
-  compute_valence_and_degree(valence, vdegree);
+  if(1) {
+    dynamicval<eVariation> gv2(variation, gv.backup);
+    compute_valence_and_degree(valence, vdegree);
+    }
   
   scalefactor = crossf / hcrossf7;
   orbsize = crossf;
