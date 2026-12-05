@@ -75,6 +75,8 @@ EX int get_valence(cellwalker bb, int dir, bool& ok) {
   if(arb::in() && arb::current_or_slided().have_valence) {
     auto& sh = arb::current_or_slided().shapes[arb::id_of(bb.at->master)];
     if(bb.mirrored) dir = -dir;
+    if(currentmap->strict_tree_rules())
+      bb.spin = rulegen::get_arb_dir(bb.at, bb.spin);
     if(dir == 1)
       return sh.vertex_valence[bb.spin];
     else
