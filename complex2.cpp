@@ -210,6 +210,7 @@ EX namespace westwall {
   EX void switchTreasure(cell *c) {
     c->item = itNone;
     if(safety) return;
+    if(!c->landparam) buildEquidistant(c);
     if(hrand(5000) < PT(100 + 2 * (kills[moWestHawk] + kills[moFallingDog]), 200) && c->landparam >= 5 + items[itWest])
       c->item = itWest;
     else if(hrand(5000) < 20*PRIZEMUL)
