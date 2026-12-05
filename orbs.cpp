@@ -104,7 +104,10 @@ EX bool reduceOrbPower(eItem it, int cap) {
       princess::bringBack();
     return true;
     }
-  if(items[it] > cap && timerghost) items[it] = cap;
+  if(items[it] > cap && timerghost) {
+    if(markOrb(itOrbIntensity)) cap = intensify(cap);
+    if(items[it] > cap) items[it] = cap;
+    }
   return false;
   }
 
