@@ -535,10 +535,10 @@ EX void make_axial(hyperpoint H, hyperpoint& ret, const hr::function<ld(hyperpoi
 // according to https://github.com/cspersonal/peirce-quincuncial-projection/blob/master/peirceQuincuncialProjection.R
 
 ld ellRF(ld x, ld y, ld z) {
-  ld delx = 1, dely = 1, delz = 1;
+  ld delx, dely, delz;
   const ld eps = 0.0025;
   ld mean;
-  while(abs(delx) > eps || abs(dely) > eps || abs(delz) > eps) {
+  do {
     ld sx = sqrt(x);
     ld sy = sqrt(y);
     ld sz = sqrt(z);
@@ -550,7 +550,7 @@ ld ellRF(ld x, ld y, ld z) {
     delx = (mean-x) / mean;
     dely = (mean-y) / mean;
     delz = (mean-z) / mean;
-    }
+    } while(abs(delx) > eps || abs(dely) > eps || abs(delz) > eps);
   ld e2 = delx * dely - delz * delz;
   ld e3 = delx * dely * delz;
   return ((1.0 + (e2 / 24.0 - 0.1 - 3.0 * e3 / 44.0) * e2+ e3 / 14) / sqrt(mean));
