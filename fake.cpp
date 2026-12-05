@@ -445,7 +445,7 @@ EX namespace fake {
       #endif
       }
 
-    bool get_pseudohept(cell *c) {
+    bool get_pseudohept(cell *c) override {
       return FPIU(pseudohept(c));
       }
     };
