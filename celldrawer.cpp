@@ -306,8 +306,8 @@ void celldrawer::setcolors() {
       if(c->wall == waPlatform) wcol = 0xF0F0A0;
       break;
     case laCanvas:
-      fcol = c->landparam;
-      if(c->wall == waWaxWall) wcol = c->landparam;
+      fcol = c->landparam & 0xFFFFFF;
+      if(c->wall == waWaxWall) wcol = c->landparam & 0xFFFFFF;
       break;
     case laPalace:
       fcol = floorcolors[c->land];
