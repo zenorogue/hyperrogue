@@ -1068,10 +1068,15 @@ EX bool load_symbol(const string& s, bool switch_geom) {
     if(debug_errors) println(hlog, "error: ", at.errormsg);
     return false;
     }
-  if(!switch_geom && geometry != gArchimedean) return true;
+  if(!switch_geom && geometry != gArchimedean) {
+    current = at;
+    current.compute_geometry();
+    return true;
+    }
   stop_game();
   set_geometry(gArchimedean);
   current = at;
+  current.compute_geometry();
   rulegen::convert_if_appropriate();
   if(!delayed_start) start_game();
   return true;

@@ -2829,6 +2829,7 @@ auto hook = addHook(hooks_args, 100, readRuleArgs)
 EX void convert_if_appropriate() {
   if(!auto_rulegen) return;
   if(!hyperbolic) return;
+  if(!among(geometry, gArchimedean, gArbitrary)) return;
   indenter_finish icia(debug_geometry, "converting to rulegen");
   if(geometry != gArbitrary)
     arb::convert::convert();

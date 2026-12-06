@@ -1798,8 +1798,25 @@ EX void initConfig() {
   auto arcms = param_str(arcm::current.symbol, "arcm-symbol", "4^5");
   arcms->editor = [] { pushScreen(arcm::show); arcm::init_symbol_edit(); };
   arcms->pre_reaction = non_editable_pre;
-  arcms->reaction = [] { if(!arcm::load_symbol(arcm::current.symbol, false)) throw hr_parse_exception("wrong Archimedean symbol"); non_editable_post(); };
+  arcms->reaction = [] {
+    if(!arcm::load_symbol(arcm::current.symbol, false)) throw hr_parse_exception("wrong Archimedean symbol");
+    non_editable_post();
+    };
   #endif
+
+  auto arbs = param_str(arb::current.filename, "tesfile");
+  println(hlog, "default filename is '", arb::current.filename, "'");
+  arbs->pre_reaction = non_editable_pre;
+  arbs->reaction = [] {
+    println(hlog, "reading a TES file: '", arb::current.filename, "'");
+    try {
+      arb::run_raw(arb::current.filename);
+      }
+    catch(hr_exception& e) {
+      println(hlog, "failed to read a TES file specified in config");
+      }
+    };
+
   param_enum(hybrid::underlying, "product_underlying", hybrid::underlying)->be_non_editable();
   
   for(int i=0; i<isize(ginf); i++) {
@@ -2125,6 +2142,10 @@ EX debugflag debug_init_config = {"init_config", true};
 #if CAP_CONFIG
 
 EX void saveConfig() {
+
+  /* save converted geometries as their base forms */
+  arb::convert::temporary_deconverter tdc;
+
   indenter_finish isaveconfig(debug_init_config, "saveConfig");
   FILE *f = fopen(conffile.c_str(), "wt");
   if(!f) {
@@ -2194,6 +2215,7 @@ EX void loadNewConfig(FILE *f) {
     else rd += c;
     }
   allconfigs.clear();
+  rulegen::convert_if_appropriate();
   }
 
 EX void loadConfig() {

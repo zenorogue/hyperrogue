@@ -277,7 +277,7 @@ void shape::build_from_angles_edges(bool is_comb) {
     matrices.push_back(at);
     if(debug_geometry) println(hlog, "at = ", at);
     ctr += tC0(at);
-    at = at * lxpush(in_edges[i]) * spin(in_angles[i]+M_PI);
+    at = at * lxpush(in_edges[i]) * cspin(0, 1, in_angles[i]+M_PI);
     }
   matrices.push_back(at);
   if(is_comb) return;
@@ -289,8 +289,8 @@ void shape::build_from_angles_edges(bool is_comb) {
     // try to move towards the center
     if(debug_geometry) println(hlog, "special case encountered");
     for(int i=0; i<n; i++) {
-      ctr += at * lxpush(in_edges[i]) * spin((in_angles[i]+M_PI)/2) * lxpush0(.01);
-      at = at * lxpush(in_edges[i]) * spin(in_angles[i]);
+      ctr += at * lxpush(in_edges[i]) * cspin(0, 1, (in_angles[i]+M_PI)/2) * lxpush0(.01);
+      at = at * lxpush(in_edges[i]) * cspin(0, 1, in_angles[i]);
       }
     if(debug_geometry) println(hlog, "ctr = ", ctr);
     }
@@ -2144,6 +2144,21 @@ EX void deactivate() {
     variation = base_variation;
     }
   }
+
+#if HDR
+struct temporary_deconverter {
+  bool doit;
+
+  temporary_deconverter() {
+    doit = in();
+    deactivate();
+    }
+
+  ~temporary_deconverter() {
+    if(doit) geometry = gArbitrary, variation = eVariation::pure;
+    }
+  };
+#endif
 
 EX }
 

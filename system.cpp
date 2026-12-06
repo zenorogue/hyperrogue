@@ -1773,9 +1773,6 @@ EX void start_game() {
   loaded_from_save = false;
   check_cgi();
   cgi.require_basics();
-  #if CAP_ARCM
-  arcm::current_or_fake().compute_geometry();
-  #endif
   initcells();
   get_expansion().reset();
   init_disk_cells();
