@@ -74,8 +74,7 @@ EX color_t darkened(color_t c) {
   return c;
   }
 
-/* gradient interpolation */
-
+/** gradient interpolation: (c0 * (v-v0) + c1 * (v1-v)) / (v1-v0) */
 EX color_t gradient(color_t c0, color_t c1, ld v0, ld v, ld v1) {
   int vv = int(256 * ((v-v0) / (v1-v0)));
   color_t c = 0;
@@ -83,6 +82,18 @@ EX color_t gradient(color_t c0, color_t c1, ld v0, ld v, ld v1) {
     int p0 = part(c0, a);
     int p1 = part(c1, a);
     part(c, a) = (p0*(256-vv) + p1*vv + 127) >> 8;
+    }
+  return c;
+  }
+
+/** gradient interpolation: (c0 * v0 + c1 * v1 + c2 * v2) / vs */
+EX color_t gradient3(color_t c0, color_t c1, color_t c2, ld v0, ld v1, ld v2, ld vs) {
+  color_t c = 0;
+  for(int a=0; a<4; a++) {
+    int p0 = part(c0, a);
+    int p1 = part(c1, a);
+    int p2 = part(c2, a);
+    part(c, a) = (p0*v0 + p1*v1 + p2*v2 + .5) / vs;
     }
   return c;
   }
