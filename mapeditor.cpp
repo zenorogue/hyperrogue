@@ -1671,7 +1671,6 @@ EX namespace mapstream {
       for(auto& ps: intra::portals_to_save) {
         f.read(ps.spin);
         f.read(ps.mirrored);
-        println(hlog, tie(ps.spin, ps.mirrored));
         }
       for(int i=0; i<q; i++) {
         intra::in = true; /* so that it knows to load portals */

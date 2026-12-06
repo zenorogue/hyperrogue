@@ -161,8 +161,6 @@ EX portal_data make_portal(cellwalker cw, int spin) {
     id.v0 = C0 * exp(id.d);
     #if CAP_BT
     if(bt::in()) {
-      for(auto h: fac)
-        println(hlog, PIU(deparabolic13(cgi.emb->flatten(h))));
       if(cw.spin == cw.at->type - 2)
         fac.pop_back();
       else
