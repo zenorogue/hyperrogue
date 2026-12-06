@@ -1099,11 +1099,11 @@ int readArgs() {
 #if CAP_COMMANDLINE
 auto hook = 
   addHook(hooks_args, 100, readArgs)
-+ addHook(hooks_gamedata, 200, [] (gamedata* gd) {
-    if(in_or_converted()) {
-      gd->act(ginf[gArchimedean]);
-      gd->act(current);
-
++ addHook(hooks_gamedata_geo, 200, [] (gamedata* gd) {
+    /* note: need to check geometry directly, fake/product/converted tilings will call us recursively */
+    if(geometry == gArchimedean) {
+      gd->act_ptr(ginf[gArchimedean]);
+      gd->act_ptr(current);
       }
     });
 #endif

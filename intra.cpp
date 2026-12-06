@@ -11,7 +11,6 @@ EX bool in;
 /** information per every space connected with intra-portals */
 struct intra_data {
   gamedata gd;
-  geometryinfo gi;
   int wallindex;  
   };
 #endif
@@ -333,7 +332,6 @@ EX void switch_to(int id) {
   dynamicval<bool> is(switching, true);
   switch_game(data[current].gd, data[id].gd);
   current = id;
-  ginf[gProduct] = data[current].gi;
   }
 
 void connect_portal_1(cellwalker cw1, cellwalker cw2, int spin) {
@@ -457,7 +455,6 @@ EX void become() {
   for(cell *c: ac) c->item = itNone;
   data.emplace_back();
   record_and_stop(data.back().gd);
-  data.back().gi = ginf[gProduct];
   generate_sample_list_for_current();
   sightranges[geometry] = 10;
   }
@@ -468,7 +465,6 @@ EX void start(int id IS(0)) {
   current = id;
   dynamicval<bool> is(switching, true);
   restore(data[current].gd);
-  ginf[gProduct] = data[current].gi;
 
   again:
   int missing = 0;
@@ -924,7 +920,6 @@ EX void erase_all_maps() {
   for(int i=0; i<isize(data); i++) {
     switch_game(data[current].gd, data[i].gd);
     current = i;
-    ginf[gProduct] = data[i].gi;
     clearCellMemory();
     }
   intra_id.clear();

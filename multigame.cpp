@@ -52,6 +52,9 @@ struct gamedata {
       }
     index += ssize;
     }
+
+  /* act might not work correctly because of internal pointers in some structures such as std::string */
+  /* used act_ptr instead to avoid the issue */
   template<class T> void act_ptr(T& x) {
     if(mode == gdmode::record_and_stop) {
       T* copy = new T(x);
@@ -91,6 +94,10 @@ EX void switch_game(gamedata &where_to_store, gamedata &what_to_load) {
   restore(what_to_load);
   }
 
+EX void gamedata_geo(gamedata *gd) {
+  callhooks(hooks_gamedata_geo, gd);
+  }
+
 void gamedata_all(gamedata& gd) {
   gd.index = 0;
   gd.act(firstland);
@@ -122,6 +129,7 @@ void gamedata_all(gamedata& gd) {
   gd.act(ccolor::rwalls);
   if(GOLDBERG) gd.act(gp::param);
   callhooks(hooks_gamedata, &gd);
+  gamedata_geo(&gd);
   }
 
 void gamedata::all() {
@@ -147,7 +155,7 @@ void gamedata::all() {
     }
   }
 
-EX hookset<void(gamedata*)> hooks_gamedata;
+EX hookset<void(gamedata*)> hooks_gamedata, hooks_gamedata_geo;
 
 EX namespace gamestack {
 

@@ -2222,7 +2222,10 @@ int readArgs() {
   }
 
 auto hook = addHook(hooks_args, 100, readArgs)
-  + addHook(hooks_gamedata, 200, [] (gamedata* gd) { if(in()) gd->act(ginf[gArbitrary]), gd->act(current); });
+  + addHook(hooks_gamedata_geo, 200, [] (gamedata* gd) {
+      if(in()) gd->act_ptr(ginf[gArbitrary]), gd->act_ptr(current);
+      if(convert::in()) { convert::temporary_deconverter tdc; gamedata_geo(gd); }
+      });
 
 #endif
 

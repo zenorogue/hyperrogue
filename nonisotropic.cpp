@@ -1911,6 +1911,17 @@ EX namespace hybrid {
     reset_projection(); current_display->set_all(0, 0); make_actual_view();
     }
 
+auto hybridhook = addHook(hooks_gamedata_geo, 200, [] (gamedata* gd) {
+  if(among(geometry, gProduct, gTwistedProduct)) {
+    gd->act_ptr(ginf[geometry]);
+    hybrid::in_underlying_geometry([gd] {
+      gd->act(geometry);
+      gd->act(variation);
+      gamedata_geo(gd);
+      });
+    }
+  });
+
 EX }
   
 EX namespace product {
