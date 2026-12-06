@@ -1089,7 +1089,9 @@ int readArgs() {
   if(0) ;
   else if(argis("-symbol")) {
     PHASEFROM(2);
-    shift(); load_symbol(args(), true);
+    shift();
+    read_variation(true);
+    load_symbol(args(), true);
     showstartmenu = false;
     }
   else if(argis("-dual")) {

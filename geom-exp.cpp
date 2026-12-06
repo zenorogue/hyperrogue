@@ -1290,6 +1290,52 @@ EX void field_quotient_2d(int group, int id, int triplet) {
   set_geometry(gFieldQuotient);
   }
 
+EX void read_variation(bool optional) {
+  using namespace arg;
+  string s = args();
+  eVariation target;
+
+  bool fix = true;
+  if(s == "nofix") { fix = false; shift(); s = args(); }
+
+  if(s == "p" || s == "pure") target = eVariation::pure;
+  else if(s == "b" || s == "bi" || s == "bitrunc" || s == "bitruncated") target = eVariation::bitruncated;
+  else if(s == "g" || s == "gp" || s == "goldberg") target = eVariation::goldberg;
+  else if(s == "w" || s == "warp" || s == "warped") target = eVariation::warped;
+  else if(s == "u" || s == "un") target = S3 == 3 ? eVariation::untruncated : eVariation::unrectified;
+  else if(s == "unrectified") target = eVariation::unrectified;
+  else if(s == "untruncated") target = eVariation::untruncated;
+  else if(s == "s" || s == "subcubes") target = eVariation::subcubes;
+  else if(s == "d" || s == "dual") target = eVariation::dual;
+  else if(s == "ds") target = eVariation::dual_subcubes;
+  else if(s == "bs" || s == "bch") target = eVariation::bch;
+  else if(s == "c" || s == "cox" || s == "coxeter") target = eVariation::coxeter;
+  else if(s == "bo") target = eVariation::bch_oct;
+  else if(optional) return;
+  else throw hr_exception("unknown variation");
+
+  #if CAP_GP
+  if(among(target, eVariation::goldberg, eVariation::untruncated, eVariation::unrectified, eVariation::warped)) {
+    shift(); gp::param.first = argi();
+    shift(); gp::param.second = argi();
+    if(fix) gp::whirl_set(gp::param);
+    }
+  #endif
+
+  #if MAXMDIM >= 4
+  if(is_subcube_based(target)) {
+    shift(); reg3::subcube_count = argi();
+    }
+
+  if(target == eVariation::coxeter) {
+    shift(); reg3::coxeter_param = argi();
+    }
+  #endif
+
+  set_variation(target);
+  if(optional) shift();
+  }
+
 int read_geom_args() {
   using namespace arg;
   if(0) ;
@@ -1346,51 +1392,14 @@ int read_geom_args() {
   else if(argis("-geo")) { 
     PHASEFROM(2);
     shift(); 
+    read_variation(true);
     set_geometry(readGeo(args()));
     }
   else if(argis("-var")) {
     PHASEFROM(2);
     stop_game();
-    shift(); string s = args();
-    eVariation target;
-
-    bool fix = true;
-    if(s == "nofix") { fix = false; shift(); s = args(); }
-
-    if(s == "p" || s == "pure") target = eVariation::pure;
-    else if(s == "b" || s == "bi" || s == "bitrunc" || s == "bitruncated") target = eVariation::bitruncated;
-    else if(s == "g" || s == "gp" || s == "goldberg") target = eVariation::goldberg;
-    else if(s == "w" || s == "warp" || s == "warped") target = eVariation::warped;
-    else if(s == "u" || s == "un") target = S3 == 3 ? eVariation::untruncated : eVariation::unrectified;
-    else if(s == "unrectified") target = eVariation::unrectified;
-    else if(s == "untruncated") target = eVariation::untruncated;
-    else if(s == "s" || s == "subcubes") target = eVariation::subcubes;
-    else if(s == "d" || s == "dual") target = eVariation::dual;
-    else if(s == "ds") target = eVariation::dual_subcubes;
-    else if(s == "bs" || s == "bch") target = eVariation::bch;
-    else if(s == "c" || s == "cox" || s == "coxeter") target = eVariation::coxeter;
-    else if(s == "bo") target = eVariation::bch_oct;
-    else throw hr_exception("unknown variation");
-
-    #if CAP_GP
-    if(among(target, eVariation::goldberg, eVariation::untruncated, eVariation::unrectified, eVariation::warped)) {
-      shift(); gp::param.first = argi();
-      shift(); gp::param.second = argi();
-      if(fix) gp::whirl_set(gp::param);
-      }
-    #endif
-
-    #if MAXMDIM >= 4
-    if(is_subcube_based(target)) {
-      shift(); reg3::subcube_count = argi();
-      }
-
-    if(target == eVariation::coxeter) {
-      shift(); reg3::coxeter_param = argi();
-      }
-    #endif
-
-    set_variation(target);
+    shift();
+    read_variation(false);
     }
   #if CAP_FIELD
   else if(argis("-fi")) {
