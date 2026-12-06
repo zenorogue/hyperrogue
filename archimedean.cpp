@@ -641,18 +641,7 @@ struct hrmap_archimedean : hrmap {
 
   heptagon *create_step(heptagon *h, int d) override {
   
-    bool f = geom3::flipped;
-    if(f) {
-      dynamicval<int> uc(cgip->use_count, cgip->use_count+1);
-      auto bcgip = cgip;
-      geom3::light_flip(false);
-      check_cgi();
-      cgi.require_basics();
-      auto h1 = create_step(h, d);
-      geom3::light_flip(true);
-      cgip = bcgip;
-      return h1;
-      }
+    if(geom3::flipped) return geom3::in_not_flipped_cgi([&] { return create_step(h, d); });
 
     if(debug_geometry) println(hlog, heptspin(h,d), " ~ ?");
 

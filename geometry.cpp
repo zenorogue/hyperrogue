@@ -593,7 +593,8 @@ hpcshape
   /** contains the texture point coordinates for 3D models */
   basic_textureinfo models_texture;
 
-  geometry_information() { last = NULL; use_count = 0; }
+  geometry_information() { last = NULL; use_count = 0; flipped = nullptr; }
+  ~geometry_information();
   
   void require_basics() { if(state & 1) return; state |= 1; prepare_basics(); }
   void require_shapes() { if(state & 2) return; state |= 2; prepare_shapes(); }
@@ -606,10 +607,17 @@ hpcshape
   
   map<string, unique_ptr<gi_extension>> ext;
 
+  /** the flipped variant, for geom3::light_flip */
+  geometry_information *flipped;
+
   /** prevent from being destroyed */
   int use_count;
   };
 #endif
+
+geometry_information::~geometry_information() {
+  if(flipped) flipped->use_count--;
+  }
 
 EX subcellshape& get_hsh() {
   if(!cgi.heptshape) cgi.heptshape = (unique_ptr<subcellshape>) (new subcellshape);

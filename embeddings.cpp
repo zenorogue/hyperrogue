@@ -159,6 +159,21 @@ EX namespace geom3 {
       if(!flipped) cgip->use_count--;
       }
     }
+
+  EX void light_flip_cgi(bool f) {
+    if(f != flipped) {
+      if(!flipped) cgip->use_count++;
+      if(!flipped) unflipped = cgip;
+      light_flip_geom();
+      flipped = f;
+      if(flipped) {
+        cgip = cgi.flipped;
+        if(!cgip) { check_cgi(); cgi.require_basics(); unflipped->flipped = cgip; cgi.use_count++; }
+        }
+      if(!flipped) cgip = unflipped;
+      if(!flipped) cgip->use_count--;
+      }
+    }
   
   #if HDR
   template<class T> auto in_flipped(const T& f) -> decltype(f()) {
@@ -170,6 +185,12 @@ EX namespace geom3 {
   template<class T> auto in_not_flipped(const T& f) -> decltype(f()) {
     light_flip(false);
     finalizer ff([] { light_flip(true); });
+    return f();
+    }
+
+  template<class T> auto in_not_flipped_cgi(const T& f) -> decltype(f()) {
+    light_flip_cgi(false);
+    finalizer ff([] { light_flip_cgi(true); });
     return f();
     }
 

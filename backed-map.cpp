@@ -147,6 +147,12 @@ EX void apply_precision_policy(cell *c, cell *from) {
   if(!from) return;
   auto bm = currentmap->get_backmap();
   if(!bm) return;
+
+  if(geom3::flipped) {
+    geom3::in_not_flipped_cgi([&] { return apply_precision_policy(c, from); });
+    return;
+    }
+
   auto h = from->master;
   auto h2 = c->master;
   for(int i=0; i<h->type; i++) if(h->move(i) == h2) { bm->redo_connection(h, i); return; }
