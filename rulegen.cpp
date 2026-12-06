@@ -2821,7 +2821,9 @@ int readRuleArgs() {
   return 0;
   }
 
-auto hook = addHook(hooks_args, 100, readRuleArgs);
+auto hook = addHook(hooks_args, 100, readRuleArgs)
+  + addHook(hooks_gamedata, 250, [] (gamedata* gd) { gd->act(treestates); gd->act(rule_root); });
+
 #endif
 
 EX void convert_if_appropriate() {

@@ -1574,10 +1574,6 @@ EX void check_cgi() {
   cgi.timestamp = ++ntimestamp;
   if(mhybrid) hybrid::underlying_cgip->timestamp = ntimestamp;
   if(fake::in() || (mhybrid && PIU(fake::in()))) fake::underlying_cgip->timestamp = ntimestamp;
-  #if CAP_ARCM
-  if(arcm::bm.alt_cgip[0]) arcm::bm.alt_cgip[0]->timestamp = ntimestamp;
-  if(arcm::bm.alt_cgip[1]) arcm::bm.alt_cgip[1]->timestamp = ntimestamp;
-  #endif
   
   int limit = 3;
   for(auto& t: cgis) if(t.second.use_count || t.second.timestamp == ntimestamp) limit++;

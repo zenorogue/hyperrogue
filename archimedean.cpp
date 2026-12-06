@@ -572,10 +572,6 @@ ld archimedean_tiling::scale() {
   return edgelength;
   }
 
-EX backed_map bm;
-
-heptagon *build_child(heptspin p, pair<int, int> adj);
-
 bool skip_digons(heptspin hs, int step);
 void connect_digons_too(heptspin h1, heptspin h2);
 void fixup_matrix(transmatrix& T, const transmatrix& X, ld step);
@@ -589,6 +585,7 @@ struct hrmap_archimedean : hrmap {
   heptagon *origin;
   heptagon *getOrigin() override { return origin; }
 
+  backed_map bm;
   backed_map* get_backmap() override { return &bm; }
 
   hrmap_archimedean() {
@@ -870,13 +867,16 @@ struct hrmap_archimedean : hrmap {
       return id < current.N * 2;
     return false;
     }
+
+  heptagon *build_child(heptspin p, pair<int, int> adj);
+  void connect_digons_too(heptspin h1, heptspin h2);
   };
 
 EX hrmap *new_map() { return new hrmap_archimedean; }
 
 EX debugflag debug_archimedean_map = {"archimedean_map_details"};
 
-heptagon *build_child(heptspin p, pair<int, int> adj) {
+heptagon *hrmap_archimedean::build_child(heptspin p, pair<int, int> adj) {
   indenter ind;
   auto h = buildHeptagon1(tailored_alloc<heptagon> (isize(current.adjacent[adj.first])), p.at, p.spin, hstate(1), 0);
   if(debug_archimedean_map) println(hlog, "NEW ", p, " ~ ", heptspin(h, 0));
@@ -916,7 +916,7 @@ bool skip_digons(heptspin hs, int step) {
     isize(current.adjacent[current.get_adj(hs+step).first]) == 2;
   }
 
-void connect_digons_too(heptspin h1, heptspin h2) {
+void hrmap_archimedean::connect_digons_too(heptspin h1, heptspin h2) {
   if(skip_digons(h1, -1)) {
     h1--, h2++;
     heptagon *hnew = build_child(h1, current.get_adj(h1));
@@ -1103,16 +1103,13 @@ int readArgs() {
 #if CAP_COMMANDLINE
 auto hook = 
   addHook(hooks_args, 100, readArgs)
-+ addHook(hooks_gamedata, 0, [] (gamedata* gd) { bm.store(gd); });
++ addHook(hooks_gamedata, 200, [] (gamedata* gd) {
+    if(in_or_converted()) {
+      gd->act(ginf[gArchimedean]);
+      gd->act(current);
 
-#endif
-
-#if MAXMDIM >= 4
-auto hooksw = addHook(hooks_swapdim, 100, [] {
-
-  if(!arcm::in()) return;
-  bm.swapdim();
-  });
+      }
+    });
 #endif
 
 int archimedean_tiling::support_threecolor() {

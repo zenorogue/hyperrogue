@@ -1399,8 +1399,6 @@ geometryinfo1& arbi_tiling::get_geometry() {
   return ginf[gEuclid].g;
   }
 
-EX backed_map bm;
-
 heptagon *build_child(heptspin p, pair<int, int> adj);
 
 /** get the midedge of lr; it takes infinite vertices into account */
@@ -1532,6 +1530,7 @@ struct hrmap_arbi : hrmap {
   heptagon *origin;
   heptagon *getOrigin() override { return origin; }
 
+  backed_map bm;
   backed_map* get_backmap() override { return &bm; }
 
   hrmap_arbi() {
@@ -2207,7 +2206,9 @@ int readArgs() {
   return 0;
   }
 
-auto hook = addHook(hooks_args, 100, readArgs);
+auto hook = addHook(hooks_args, 100, readArgs)
+  + addHook(hooks_gamedata, 200, [] (gamedata* gd) { if(in()) gd->act(ginf[gArbitrary]), gd->act(current); });
+
 #endif
 
 EX bool in() { return geometry == gArbitrary; }
@@ -2259,7 +2260,7 @@ EX void swap_vertices() {
   }
 
 #if MAXMDIM >= 4
-auto hooksw = addHook(hooks_swapdim, 100, [] { swap_vertices(); bm.swapdim(); });
+auto hooksw = addHook(hooks_swapdim, 100, [] { swap_vertices(); });
 #endif
 
 EX bool support_dice(int x) {

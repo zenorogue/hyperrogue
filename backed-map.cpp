@@ -8,7 +8,7 @@
 namespace hr {
 
 #if HDR
-struct backed_map {
+struct backed_map : dim_listener {
   map<heptagon*, vector<pair<heptagon*, transmatrix> > > what_at;
   map<heptagon*, pair<heptagon*, transmatrix>> where;
   hrmap *current_altmap;
@@ -26,7 +26,8 @@ struct backed_map {
 
   geometry_information *find_alt_cgip();
 
-  backed_map() { current_altmap = nullptr; }
+  backed_map();
+
   ~backed_map() {
     for(int i: {0,1}) if(alt_cgip[i]) alt_cgip[i]->use_count--;
     }
@@ -34,12 +35,14 @@ struct backed_map {
   void store(gamedata *gd);
   void clear();
   void swapdim();
+  void on_dim_change() override { swapdim(); }
   };
 #endif
 
-/** @brief like adj, but in pure 
- *  not used by arcm itself, but used in fake arcm
- */
+backed_map::backed_map() {
+  current_altmap = nullptr; alt_cgip[0] = nullptr; alt_cgip[1] = nullptr;
+  }
+
 geometry_information *backed_map::find_alt_cgip() {
   auto& galt_cgip = alt_cgip[embedded_plane];
   if(galt_cgip) return galt_cgip;
