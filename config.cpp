@@ -2215,7 +2215,6 @@ EX void loadNewConfig(FILE *f) {
     else rd += c;
     }
   allconfigs.clear();
-  rulegen::convert_if_appropriate();
   }
 
 EX void loadConfig() {
@@ -2245,6 +2244,7 @@ EX void loadConfig() {
   polygonal::solve();
   check_cgi();
   cgi.require_basics();
+  rulegen::convert_if_appropriate();
   }
 #endif
 
