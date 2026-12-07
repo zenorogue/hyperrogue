@@ -177,19 +177,25 @@ EX void escherSidewall(cell *c, SIDE sidepar, const shiftmatrix& V, color_t col)
       draw_qfi(c, orthogonal_move_fol(V, zgrad0(0, geom3::actual_wall_height(), z, layers)), col, PPR::WALL_ESCHER);
     }
   else if(sidepar == SIDE::FLOOR) {
-    const int layers = 1 << (detaillevel-1);
-    if(detaillevel) for(int z=0; z<layers; z++)
-      draw_qfi(c, orthogonal_move_fol(V, zgrad0(-vid.lake_top, 0, z, layers)), col, PPR::FLOOR_ESCHER);
+    if(detaillevel) {
+      const int layers = 1 << (detaillevel-1);
+      for(int z=0; z<layers; z++)
+        draw_qfi(c, orthogonal_move_fol(V, zgrad0(-vid.lake_top, 0, z, layers)), col, PPR::FLOOR_ESCHER);
+      }
     }
   else if(sidepar == SIDE::WATERLEVEL) {
-    const int layers = 1 << (detaillevel-1);
-    if(detaillevel) for(int z=0; z<layers; z++)
-      draw_qfi(c, orthogonal_move_fol(V, zgrad0(-vid.lake_shallow, -vid.lake_top, z, layers)), col, PPR::WATERLEVEL_ESCHER);
+    if(detaillevel) {
+      const int layers = 1 << (detaillevel-1);
+      for(int z=0; z<layers; z++)
+        draw_qfi(c, orthogonal_move_fol(V, zgrad0(-vid.lake_shallow, -vid.lake_top, z, layers)), col, PPR::WATERLEVEL_ESCHER);
+      }
     }
   else if(sidepar == SIDE::SHALLOW) {
-    const int layers = 1 << (detaillevel-1);
-    if(detaillevel) for(int z=0; z<layers; z++)
-      draw_qfi(c, orthogonal_move_fol(V, zgrad0(-vid.lake_bottom, -vid.lake_shallow, z, layers)), col, PPR::SHALLOW_ESCHER);
+    if(detaillevel) {
+      const int layers = 1 << (detaillevel-1);
+      for(int z=0; z<layers; z++)
+        draw_qfi(c, orthogonal_move_fol(V, zgrad0(-vid.lake_bottom, -vid.lake_shallow, z, layers)), col, PPR::SHALLOW_ESCHER);
+      }
     }
   else if(sidepar == SIDE::DEEP) {
     const int layers = 1 << detaillevel;
