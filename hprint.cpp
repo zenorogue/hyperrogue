@@ -60,6 +60,14 @@ EX string get_stamp() {
 #if HDR
 inline string ONOFF(bool b) { return b ? XLAT("ON") : XLAT("OFF"); }
 
+inline string ONOFF(dbool b) {
+  switch(b) {
+    case dbool::dtrue: return XLAT("ON");
+    case dbool::dfalse: return XLAT("OFF");
+    default: return XLAT("DEFAULT");
+    }
+  }
+
 struct hstream {
   color_t vernum;
   virtual void write_char(char c) = 0;

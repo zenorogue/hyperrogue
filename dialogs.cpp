@@ -318,6 +318,10 @@ EX namespace dialog {
     addSelItem(body, ONOFF(value), key);
     }
   
+  EX void addDBoolItem(string body, dbool value, key_type key) {
+    addSelItem(body, ONOFF(value), key);
+    }
+
   EX int displaycolor(color_t col) {
     int c = col >> 8;
     if(!c) return 0x181818;
@@ -2196,6 +2200,11 @@ EX namespace dialog {
   EX void addBoolItem_action(const string& s, bool& b, int c) { 
     dialog::addBoolItem(s, b, c);
     dialog::add_action([&b] { b = !b; });
+    }
+
+  EX void addDBoolItem_action(const string& s, dbool& b, int c) {
+    dialog::addDBoolItem(s, b, c);
+    dialog::add_action([&b] { b = dbool((int(b)+1)%3); });
     }
 
   EX void addBoolItem_action_neg(const string& s, bool& b, int c) { 

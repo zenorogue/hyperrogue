@@ -964,6 +964,12 @@ struct charstyle_prebow {
   bool lefthanded;
   };
 
+struct charstyle_prefv {
+  int charid;
+  color_t skincolor, haircolor, dresscolor, swordcolor, dresscolor2, uicolor, eyecolor, bowcolor, bowcolor2;
+  bool lefthanded;
+  };
+
 EX void hread(hstream& hs, charstyle& cs) {
   // before 0xA61A there was no eyecolor
   if(hs.get_vernum() < 0xA61A) {
@@ -992,6 +998,22 @@ EX void hread(hstream& hs, charstyle& cs) {
     cs.dresscolor2 = cso.dresscolor2;
     cs.uicolor = cso.uicolor;
     cs.lefthanded = cso.lefthanded;
+    }
+  else if(hs.get_vernum() < 0xAA31) {
+    charstyle_prefv cso;
+    hread_raw(hs, cso);
+    cs.charid = cso.charid;
+    cs.skincolor = cso.skincolor;
+    cs.haircolor = cso.haircolor;
+    cs.dresscolor = cso.dresscolor;
+    cs.eyecolor = cso.eyecolor;
+    cs.swordcolor = cs.bowcolor = cs.bowcolor2 = cso.swordcolor;
+    if(cs.charid < 4) cs.eyecolor = 0;
+    cs.dresscolor2 = cso.dresscolor2;
+    cs.uicolor = cso.uicolor;
+    cs.lefthanded = cso.lefthanded;
+    cs.bowcolor = cso.bowcolor;
+    cs.bowcolor2 = cso.bowcolor2;
     }
   else hread_raw(hs, cs);
   }
@@ -1048,6 +1070,8 @@ EX void paramset(charstyle& cs, string s) {
   param_color(cs.dresscolor2, s + ".dresscolor2", true, cs.dresscolor2);
   param_color(cs.uicolor, s + ".uicolor", true, cs.uicolor);
   param_b(cs.lefthanded, s + ".lefthanded");
+  param_enum(cs.face_visible, s + ".facevisible", dbool::ddefault);
+  param_i(cs.eyes_visible, s + ".eyesvisible", 0);
   }
   
 // R:239, G:208, B:207 
@@ -1282,6 +1306,8 @@ EX void initConfig() {
   param_i(vid.shifttarget, "shift-targetting", 2);
   param_i(vid.steamscore, "scores to Steam", 1);
   initcs(vid.cs); paramset(vid.cs, "single");
+  param_enum(monster_face_visible, "monster_face_visible", dbool::ddefault);
+  param_enum(monster_eyes_visible, "monster_eyes_visible", 0);
   param_b(vid.samegender, "princess choice", false);
   param_i(vid.language, "language", -1);  
   #if CAP_SDLTTF
@@ -3920,9 +3946,9 @@ EX void save_customchar(charstyle& cs, const string& fname) {
   FILE *f = fopen(fname.c_str(), "wt");
   if(!f) throw hstream_exception();
   fprintf(f, "%x\n", VERNUM_HEX);
-  fprintf(f, "%d %d\n%08x %08x %08x %08x %08x %08x %08x %08x %08x\n",
+  fprintf(f, "%d %d\n%08x %08x %08x %08x %08x %08x %08x %08x %08x %d %d\n",
     cs.charid, cs.lefthanded,
-    cs.skincolor, cs.haircolor, cs.dresscolor, cs.swordcolor, cs.dresscolor2, cs.uicolor, cs.eyecolor, cs.bowcolor, cs.bowcolor2);
+    cs.skincolor, cs.haircolor, cs.dresscolor, cs.swordcolor, cs.dresscolor2, cs.uicolor, cs.eyecolor, cs.bowcolor, cs.bowcolor2, int(cs.face_visible), cs.eyes_visible);
   fprintf(f, "HyperRogue " VER " custom character file\n");
   fprintf(f, "Colors are: skin, hair, dress, sword, dress2, ui, eye, bow, bow2\n");
   fclose(f);
@@ -3933,18 +3959,22 @@ EX void load_customchar(charstyle& cs, const string& fname) {
   if(!f) throw hstream_exception();
   unsigned int vernum;
   if(!fscanf(f, "%x", &vernum)) throw hstream_exception();
-  int lh;
-  if(!fscanf(f, "%d %d\n%08x %08x %08x %08x %08x %08x %08x %08x %08x\n",
+  int lh, fv = int(cs.face_visible);
+  if(!fscanf(f, "%d %d\n%08x %08x %08x %08x %08x %08x %08x %08x %08x %d %d\n",
     &cs.charid, &lh,
-    &cs.skincolor, &cs.haircolor, &cs.dresscolor, &cs.swordcolor, &cs.dresscolor2, &cs.uicolor, &cs.eyecolor, &cs.bowcolor, &cs.bowcolor2))
+    &cs.skincolor, &cs.haircolor, &cs.dresscolor, &cs.swordcolor, &cs.dresscolor2, &cs.uicolor, &cs.eyecolor, &cs.bowcolor, &cs.bowcolor2, &fv, &cs.eyes_visible))
     throw hstream_exception();
+  cs.face_visible = dbool(fv);
   cs.lefthanded = lh;
   fclose(f);
   }
 
 EX string charfile = "custom.hch";
 
-EX void showCustomizeChar() {
+EX void showCustomizeChar() { showCustomizeCharMode(0); }
+EX void showCustomizeChar2() { showCustomizeCharMode(1); }
+
+EX void showCustomizeCharMode(int mode) {
 
   cc_footphase += hypot(mousex - lmousex, mousey - lmousey);
   lmousex = mousex; lmousey = mousey;
@@ -3957,28 +3987,51 @@ EX void showCustomizeChar() {
   charstyle& cs = getcs();
   auto id = ePlayershape(cs.charid >> 1);
   
-  dialog::addSelItem(XLAT("character"), csname(cs), 'g');
-  dialog::addColorItem(XLAT("skin color"), cs.skincolor, 's');
-  dialog::addColorItem(XLAT("eye color"), cs.eyecolor, 'e');
-  dialog::addColorItem(XLAT("weapon color"), cs.swordcolor, 'w');
-  dialog::addColorItem(XLAT("hair color"), cs.haircolor, 'h');
-  if(bow::crossbow_mode()) {
-    dialog::addColorItem(XLAT("bow color"), cs.bowcolor, 'b');
-    dialog::addColorItem(XLAT("bowstring color"), cs.bowcolor2, 'c');
+  if(mode == 0) {
+    dialog::addSelItem(XLAT("character"), csname(cs), 'g');
+    dialog::addColorItem(XLAT("skin color"), cs.skincolor, 's');
+    dialog::addColorItem(XLAT("eye color"), cs.eyecolor, 'e');
+
+    dialog::addColorItem(XLAT("weapon color"), cs.swordcolor, 'w');
+    dialog::addColorItem(XLAT("hair color"), cs.haircolor, 'h');
+    if(bow::crossbow_mode()) {
+      dialog::addColorItem(XLAT("bow color"), cs.bowcolor, 'b');
+      dialog::addColorItem(XLAT("bowstring color"), cs.bowcolor2, 'c');
+      }
+    
+    if(id != pshRogue || cs.charid == 1) dialog::addColorItem(XLAT("dress color"), cs.dresscolor, 'd');
+    else dialog::addBreak(100);
+    if(cs.charid == 3 || id == pshRatling) dialog::addColorItem(XLAT("dress color II"), cs.dresscolor2, 'f');
+    else dialog::addBreak(100);
+    
+    dialog::addColorItem(XLAT("movement color"), cs.uicolor, 'u');
+
+    dialog::addItem("other settings", 'o');
+    dialog::add_action_push(showCustomizeChar2);
     }
-  
-  if(id != pshRogue || cs.charid == 1) dialog::addColorItem(XLAT("dress color"), cs.dresscolor, 'd');
-  else dialog::addBreak(100);
-  if(cs.charid == 3 || id == pshRatling) dialog::addColorItem(XLAT("dress color II"), cs.dresscolor2, 'f');
-  else dialog::addBreak(100);
-  
-  dialog::addColorItem(XLAT("movement color"), cs.uicolor, 'u');
 
-  if(!shmup::on && multi::players == 1) dialog::addSelItem(XLAT("save whom"), XLAT1(minf[moPrincess].name), 'p');
-  
-  if(numplayers() > 1) dialog::addSelItem(XLAT("player"), its(multi::cpid+1), 'a');
+  if(mode == 1) {
+    if(!shmup::on && multi::players == 1) dialog::addSelItem(XLAT("save whom"), XLAT1(minf[moPrincess].name), 'p');
+    
+    if(numplayers() > 1) dialog::addSelItem(XLAT("player"), its(multi::cpid+1), 'a');
 
-  dialog::addBoolItem_action(XLAT("left-handed"), cs.lefthanded, 'l');
+    dialog::addBoolItem_action(XLAT("left-handed"), cs.lefthanded, 'l');
+
+    if(playershapes[cs.charid].is_humanoid) {
+      dialog::addDBoolItem_action(XLAT("face visible"), cs.face_visible, 'v');
+      dialog::addDBoolItem_action(XLAT("monster face visible"), monster_face_visible, 'V');
+      auto eyevis = [&] (int z) -> string {
+        if(z == 0) return ONOFF(false);
+        if(z == 1) return ONOFF(true);
+        if(z == 2) return XLAT("high");
+        return ONOFF(true);
+        };
+      dialog::addSelItem(XLAT("eyes visible"), eyevis(cs.eyes_visible), 'E');
+      dialog::add_action([&] { cs.eyes_visible = (1 + cs.eyes_visible) % 3; });
+      dialog::addSelItem(XLAT("monster eyes visible"), eyevis(monster_eyes_visible), 'X');
+      dialog::add_action([&] { monster_eyes_visible = (1 + monster_eyes_visible) % 3; });
+      }
+    }
   
   dialog::addBreak(50);
   dialog::addItem("save", 'S');
@@ -4004,26 +4057,27 @@ EX void showCustomizeChar() {
   double alpha = atan2(mousex - vid.xres/2, mousey - firsty) - 90._deg;
   V = V * spin(alpha);
   drawMonsterType(moPlayer, NULL, V, 0, cc_footphase / scale, NOCOLOR);
+  sortquickqueue();
   quickqueue();
   
-  keyhandler = [] (int sym, int uni) {
+  keyhandler = [mode] (int sym, int uni) {
     dialog::handleNavigation(sym, uni);
   
     if(shmup::on || multi::players) multi::cpid = multi::cpid_edit % multi::players;
     charstyle& cs = getcs();
     bool cat = cs.charid >= 4;
     if(uni == 'a') { multi::cpid_edit++; multi::cpid_edit %= 60; }
-    else if(uni == 'g') pushScreen(pick_player_shape);
-    else if(uni == 'p') vid.samegender = !vid.samegender;
-    else if(uni == 's') switchcolor(cs.skincolor, cat ? haircolors : skincolors);
-    else if(uni == 'h') switchcolor(cs.haircolor, haircolors);
-    else if(uni == 'w') switchcolor(cs.swordcolor, swordcolors);
-    else if(uni == 'd') switchcolor(cs.dresscolor, cat ? haircolors : dresscolors);
-    else if(uni == 'f') switchcolor(cs.dresscolor2, dresscolors2);
-    else if(uni == 'u') switchcolor(cs.uicolor, eyecolors);
-    else if(uni == 'e') switchcolor(cs.eyecolor, eyecolors);
-    else if(uni == 'b') switchcolor(cs.bowcolor, swordcolors);
-    else if(uni == 'c') switchcolor(cs.bowcolor2, eyecolors);
+    else if(uni == 'g' && mode == 0) pushScreen(pick_player_shape);
+    else if(uni == 'p' && mode == 1) vid.samegender = !vid.samegender;
+    else if(uni == 's' && mode == 0) switchcolor(cs.skincolor, cat ? haircolors : skincolors);
+    else if(uni == 'h' && mode == 0) switchcolor(cs.haircolor, haircolors);
+    else if(uni == 'w' && mode == 0) switchcolor(cs.swordcolor, swordcolors);
+    else if(uni == 'd' && mode == 0) switchcolor(cs.dresscolor, cat ? haircolors : dresscolors);
+    else if(uni == 'f' && mode == 0) switchcolor(cs.dresscolor2, dresscolors2);
+    else if(uni == 'u' && mode == 0) switchcolor(cs.uicolor, eyecolors);
+    else if(uni == 'e' && mode == 0) switchcolor(cs.eyecolor, eyecolors);
+    else if(uni == 'b' && mode == 0) switchcolor(cs.bowcolor, swordcolors);
+    else if(uni == 'c' && mode == 0) switchcolor(cs.bowcolor2, eyecolors);
     else if(doexiton(sym, uni)) popScreen();
     };
   }

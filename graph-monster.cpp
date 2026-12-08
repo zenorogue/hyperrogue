@@ -315,10 +315,19 @@ EX bool drawing_usershape_on(cell *c, mapeditor::eShapegroup sg) {
 #if CAP_SHAPES
 EX color_t skincolor = 0xD0C080FF;
 
-EX void humanoid_eyes(const shiftmatrix& V, color_t ecol, color_t hcol IS(skincolor)) {
+EX dbool monster_face_visible;
+EX int monster_eyes_visible;
+
+EX void humanoid_eyes(const shiftmatrix& V, color_t ecol, color_t hcol IS(skincolor), int vis IS(monster_eyes_visible)) {
   if(GDIM == 3) {
     queuepoly(VHEAD, cgi.shPHeadOnly, hcol);
     queuepoly(VHEAD, cgi.shSkullEyes, ecol);
+    }
+  else if(vis >= 1) {
+    dynamicval<color_t> po(poly_outline);
+    if(vis >= 2) poly_outline = ecol;
+    queuepoly(VHEAD, cgi.shPEye, ecol);
+    queuepoly(VHEAD * lmirror(), cgi.shPEye, ecol);
     }
   }
 
@@ -358,6 +367,17 @@ transmatrix wingmatrix(int period, int phase = 0) {
   }
 
 #define UNTRANS (GDIM == 3 ? 0x000000FF : 0)
+
+EX dqi_poly& queuehair(const shiftmatrix& V, const hpcshape& h, color_t col, dbool face_visibility IS(monster_face_visible)) {
+  switch(face_visibility) {
+    case dbool::dtrue:
+      return queuepolyat(V, h, col, PPR::MONSTER_HEAD);
+    case dbool::dfalse:
+      return queuepolyat(V, h, col, PPR::MONSTER_HAIR);
+    default:
+      return queuepoly(V, h, col);
+    }
+  }
 
 EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t col, double footphase, color_t asciicol) {
 
@@ -442,7 +462,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       else
         col = cloakcolor(newRoundTableRadius());
       queuepoly(VBODY2 * VBS, cgi.shKnightCloak, darkena(col, 1, 0xFF));
-      queuepoly(VHEAD1, cgi.shPHead, darkena(0x703800, 1, 0XFF));
+      queuehair(VHEAD1, cgi.shPHead, darkena(0x703800, 1, 0XFF));
       queuepoly(VHEAD, cgi.shPFace, darkena(0xC0C0A0, 0, 0XFF));
       humanoid_eyes(V, 0x000000FF);
       return true;
@@ -509,21 +529,21 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       if(m == moRoseLady) {
   //    queuepoly(V, girl ? cgi.shGoatHead : cgi.shDemon,  0x800000FF);
         // make her hair a bit darker to stand out in 3D
-        queuepoly(&hair == &cgi.shRatHead ? VRAT : VHEAD1, hair,  evil ? 0x500050FF : GDIM == 3 ? 0x666A64FF : 0x332A22FF);
+        queuehair(&hair == &cgi.shRatHead ? VRAT : VHEAD1, hair,  evil ? 0x500050FF : GDIM == 3 ? 0x666A64FF : 0x332A22FF);
         }
       else if(m == moRoseBeauty) {
         if(girl) {
-          queuepoly(VHEAD1, cgi.shBeautyHair,  0xF0A0D0FF);
-          queuepoly(VHEAD2, cgi.shFlowerHair,  0xC00000FF);
+          queuehair(VHEAD1, cgi.shBeautyHair,  0xF0A0D0FF);
+          queuehair(VHEAD2, cgi.shFlowerHair,  0xC00000FF);
           }
         else {
-          queuepoly(VHEAD1, cgi.shPHead,  0xF0A0D0FF);
+          queuehair(VHEAD1, cgi.shPHead,  0xF0A0D0FF);
           queuepoly(VBODY * VBS, cgi.shFlowerHand,  0xC00000FF);
           queuepoly(VBODY2 * VBS, cgi.shSuspenders,  0xC00000FF);
           }
         }
       else {
-        queuepoly(&hair == &cgi.shRatHead ? VRAT : VHEAD1, hair, evil ? 0xC00000FF : 0x332A22FF);
+        queuehair(&hair == &cgi.shRatHead ? VRAT : VHEAD1, hair, evil ? 0xC00000FF : 0x332A22FF);
         }
       if(&hair == &cgi.shRatHead) {
         auto V1 = VRAT;
@@ -838,7 +858,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       queuepoly(VBS, cgi.shSkeletonBody, darkena(0xFFFFFF, 0, 0xFF));
       if(GDIM == 2) queuepoly(VHEAD, cgi.shSkull, darkena(0xFFFFFF, 0, 0xFF));
       if(GDIM == 2) queuepoly(VHEAD1, cgi.shSkullEyes, 0x000000FF);
-      humanoid_eyes(V, 0x000000FF, 0xFFFFFFFF);      
+      humanoid_eyes(V, 0x000000FF, 0xFFFFFFFF, 0);
       ShadowV(V, cgi.shSkeletonBody);
       queuepoly(VBS, cgi.shSabre, 0xFFFFFFFF);
       return true;
@@ -873,7 +893,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       const shiftmatrix VBS = VBODY * otherbodyparts(V, 0xFFFFFFFF, m, footphase);
       ShadowV(V, cgi.shPBody);
       queuepoly(VBS, cgi.shPBody, 0xFFFFFFFF);
-      queuepoly(VHEAD1, cgi.shPHead, 0xFFFFFFFF);
+      queuehair(VHEAD1, cgi.shPHead, 0xFFFFFFFF);
       queuepoly(VHEAD, cgi.shPFace, 0xFFFFFFFF);
       humanoid_eyes(V, 0xFFFFFFFF, 0xC0C0C0FF);
       return true;
@@ -884,7 +904,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       const shiftmatrix VBS = VBODY * otherbodyparts(V, darkena(col, 1, 0xFF), m, footphase);
       queuepoly(VBS, cgi.shPBody, darkena(col, 0, 0xFF));
       queuepoly(VBS, cgi.shHedgehogBlade, 0xC0C0C0FF);
-      queuepoly(VHEAD1, cgi.shPHead, 0x804000FF);
+      queuehair(VHEAD1, cgi.shPHead, 0x804000FF);
       queuepoly(VHEAD, cgi.shPFace, 0xF09000FF);
       humanoid_eyes(V, 0x00D000FF);
       return true;
@@ -943,7 +963,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       queuepoly(VBS, cgi.shPBody, 0xFFE080FF);
       if(!peace::on) queuepoly(VBS, cgi.shPKnife, 0xC0C0C0FF);
       queuepoly(VHEAD, cgi.shPFace, 0xFFE080FF);
-      queuepoly(VHEAD1, cgi.shPHead, 0x806A00FF);
+      queuehair(VHEAD1, cgi.shPHead, 0x806A00FF);
       humanoid_eyes(V, 0x000000FF);
       return true;
       }
@@ -994,7 +1014,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       const shiftmatrix VBS = VBODY * otherbodyparts(V, darkena(col, 0, 0xFF), m, footphase);
       ShadowV(V, cgi.shFemaleBody);
       queuepoly(VBS, cgi.shFemaleBody, darkena(col, 0, 0XC0));
-      queuepoly(VHEAD, cgi.shWitchHair, darkena(col, 1, 0xFF));
+      queuehair(VHEAD, cgi.shWitchHair, darkena(col, 1, 0xFF));
       queuepoly(VHEAD1, cgi.shPFace, darkena(col, 0, 0XFF));
       humanoid_eyes(V, darkena(col, 1, 0xFF));
       return true;
@@ -1007,7 +1027,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
         const shiftmatrix VBS = VBODY * otherbodyparts(V, col, m, footphase);
         ShadowV(V, cgi.shFemaleBody);
         queuepoly(VBS, cgi.shFemaleBody, watercolor(100));
-        queuepoly(VHEAD1, cgi.shFemaleHair,  watercolor(150));
+        queuehair(VHEAD1, cgi.shFemaleHair,  watercolor(150));
         // queuepoly(VHEAD2, cgi.shFlowerHair,  watercolor(50));
         // queuepoly(VHEAD, cgi.shWitchHair, watercolor(150));
         queuepoly(VHEAD1, cgi.shPFace, watercolor(200));
@@ -1021,7 +1041,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
 
         queuepoly(VBS, cgi.shSuspenders,  watercolor(150));
 
-        queuepoly(VHEAD1, cgi.shPHead,  watercolor(50));
+        queuehair(VHEAD1, cgi.shPHead,  watercolor(50));
         queuepoly(VHEAD1, cgi.shPFace, watercolor(200));
         queuepoly(VHEAD1, cgi.shWightCloak, watercolor(50) & 0xFFFFFF80);
         humanoid_eyes(V, col | 0xFF);
@@ -1205,7 +1225,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       const shiftmatrix VBS = VBODY * otherbodyparts(V, darkena(col, 0, 0xFF), m, footphase);
       ShadowV(V, cgi.shYeti);
       queuepoly(VBS, cgi.shYeti, darkena(col, 0, 0xC0));
-      queuepoly(VHEAD1, cgi.shPHead, darkena(col, 1, 0XFF));
+      queuehair(VHEAD1, cgi.shPHead, darkena(col, 1, 0XFF));
       queuepoly(VHEAD, cgi.shPFace, darkena(col, 2, 0XFF));
       humanoid_eyes(V, 0x004000FF, darkena(col, 0, 0xFF));
       return true;
@@ -1215,7 +1235,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       const shiftmatrix VBS = VBODY * otherbodyparts(V, darkena(col, 0, 0xFF), m, footphase);
       ShadowV(V, cgi.shYeti);
       queuepoly(VBS, cgi.shYeti, darkena(col, 0, 0xC0));
-      queuepoly(VHEAD1, cgi.shPHead, darkena(col, 1, 0XFF));
+      queuehair(VHEAD1, cgi.shPHead, darkena(col, 1, 0XFF));
       queuepoly(VHEAD, cgi.shPFace, darkena(col, 2, 0XFF));
       humanoid_eyes(V, 0x004000FF, darkena(col, 0, 0xFF));
       return true;
@@ -1225,7 +1245,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       const shiftmatrix VBS = VBODY * otherbodyparts(V, darkena(col, 0, 0xFF), m, footphase);
       ShadowV(V, cgi.shYeti);
       queuepoly(VBS, cgi.shYeti, darkena(col, 0, 0xC0));
-      queuepoly(VHEAD1, cgi.shPHead, darkena(col, 1, 0XFF));
+      queuehair(VHEAD1, cgi.shPHead, darkena(col, 1, 0XFF));
       queuepoly(VHEAD, cgi.shPFace, 0xFFFFFF80 | UNTRANS);
       humanoid_eyes(V, 0x000000FF, darkena(col, 0, 0xFF));
       return true;
@@ -1235,7 +1255,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       const shiftmatrix VBS = VBODY * otherbodyparts(V, darkena(col, 0, 0xFF), m, footphase);
       ShadowV(V, cgi.shYeti);
       queuepoly(VBS, cgi.shYeti, darkena(0xFF8000, 0, 0XFF));
-      queuepoly(VHEAD1, cgi.shPHead, darkena(col, 0, 0xC0));
+      queuehair(VHEAD1, cgi.shPHead, darkena(col, 0, 0xC0));
       queuepoly(VHEAD, cgi.shPFace, 0xFFFFFF80 | UNTRANS);
       humanoid_eyes(V, 0x000000FF, darkena(col, 0, 0xFF));
       return true;
@@ -1245,7 +1265,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       const shiftmatrix VBS = VBODY * otherbodyparts(V, darkena(col, 1, 0xFF), m, footphase);
       ShadowV(V, cgi.shWaterElemental);
       queuepoly(VBS, cgi.shWaterElemental, darkena(col, 0, 0xC0));
-      queuepoly(VHEAD1, cgi.shFemaleHair, darkena(col, 0, 0XFF));
+      queuehair(VHEAD1, cgi.shFemaleHair, darkena(col, 0, 0XFF));
       queuepoly(VHEAD, cgi.shPFace, 0xF0000080 | UNTRANS);
       humanoid_eyes(V, 0xD0D000FF, darkena(col, 1, 0xFF));
       return true;
@@ -1255,7 +1275,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       const shiftmatrix VBS = VBODY * otherbodyparts(V, watercolor(50), m, footphase);
       ShadowV(V, cgi.shWaterElemental);
       queuepoly(VBS, cgi.shWaterElemental, watercolor(0));
-      queuepoly(VHEAD1, cgi.shFemaleHair, watercolor(100));
+      queuehair(VHEAD1, cgi.shFemaleHair, watercolor(100));
       queuepoly(VHEAD, cgi.shPFace, watercolor(200));
       humanoid_eyes(V, 0x0000FFFF, watercolor(150));
       return true;
@@ -1265,7 +1285,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       const shiftmatrix VBS = VBODY * otherbodyparts(V, darkena(firecolor(50), 0, 0xFF), m, footphase);
       ShadowV(V, cgi.shWaterElemental);
       queuepoly(VBS, cgi.shWaterElemental, darkena(firecolor(0), 0, 0xFF));
-      queuepoly(VHEAD1, cgi.shFemaleHair, darkena(firecolor(100), 0, 0xFF));
+      queuehair(VHEAD1, cgi.shFemaleHair, darkena(firecolor(100), 0, 0xFF));
       queuepoly(VHEAD, cgi.shPFace, darkena(firecolor(200), 0, 0xFF));
       humanoid_eyes(V, darkena(firecolor(200), 0, 0xFF), darkena(firecolor(50), 0, 0xFF));
       return true;
@@ -1275,7 +1295,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
       const shiftmatrix VBS = VBODY * otherbodyparts(V, darkena(col, 0, 0x40), m, footphase);
       ShadowV(V, cgi.shWaterElemental);
       queuepoly(VBS, cgi.shWaterElemental, darkena(col, 0, 0x80));
-      queuepoly(VHEAD1, cgi.shFemaleHair, darkena(col, 0, 0x80));
+      queuehair(VHEAD1, cgi.shFemaleHair, darkena(col, 0, 0x80));
       queuepoly(VHEAD, cgi.shPFace, darkena(col, 0, 0x80));
       humanoid_eyes(V, 0xFFFFFFFF, darkena(col, 1, 0xFF));
       return true;
@@ -1400,7 +1420,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
     const shiftmatrix VBS = VBODY * otherbodyparts(V, darkena(col, 1, 0xFF), m, footphase);
     ShadowV(V, cgi.shFemaleBody);
     queuepoly(VBS, cgi.shFemaleBody, darkena(0x800080, 0, 0xFF));
-    queuepoly(VHEAD1, cgi.shWitchHair, darkena(0xFF00FF, 1, 0xFF));
+    queuehair(VHEAD1, cgi.shWitchHair, darkena(0xFF00FF, 1, 0xFF));
     queuepoly(VHEAD, cgi.shPFace, darkena(0xFFFFFF, 0, 0xFF));
     queuepoly(VBS, cgi.shWitchDress, darkena(col, 1, 0XC0));
     humanoid_eyes(V, 0xF000F0FF);
@@ -1418,7 +1438,7 @@ EX bool drawMonsterType(eMonster m, cell *where, const shiftmatrix& V1, color_t 
 //    queuepoly(cV2, ct, cgi.shPSword, darkena(col, 0, 0XFF));
 //    queuepoly(V, cgi.shHood, darkena(col, 0, 0XC0));
     if(m == moWitchFire) col = firecolor(100);
-    queuepoly(VHEAD1, cgi.shWitchHair, darkena(col, 1, cc));
+    queuehair(VHEAD1, cgi.shWitchHair, darkena(col, 1, cc));
     if(m == moWitchFire) col = firecolor(200);
     queuepoly(VHEAD, cgi.shPFace, darkena(col, 0, cc));
     if(m == moWitchFire) col = firecolor(300);

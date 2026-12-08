@@ -304,7 +304,7 @@ hpcshape
   shRing, shSpikedRing, shTargetRing, shSawRing, shGearRing, shPeaceRing,
   shHeptaRing, shSpearRing, shLoveRing, shFrogRing,
   shPowerGearRing, shProtectiveRing, shTerraRing, shMoveRing,
-  shReserved4, shMoonDisk,
+  shPEye, shMoonDisk,
   shDaisy, shSnowflake, shTriangle, shNecro, shStatue, shKey, shWindArrow,
   shGun,
   shFigurine, shTreat, shSmallTreat,

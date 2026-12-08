@@ -519,12 +519,12 @@ EX void drawPlayer_humanoid(eMonster m, cell *where, const shiftmatrix& V, color
   else if(id == pshSkeleton) {
     if(GDIM == 2) queuepoly(VHEAD, cgi.shSkull, fc(500, cs.haircolor, 1));
     if(GDIM == 2) queuepoly(VHEAD1, cgi.shSkullEyes, 0x000000FF);
-    humanoid_eyes(V, cs.eyecolor, cs.skincolor);
+    humanoid_eyes(V, cs.eyecolor, cs.skincolor, 0);
     }
   else {
     queuepoly(VHEAD, cgi.shPFace, fc(500, cs.skincolor, 1));
-    queuepoly(VHEAD1, (cs.charid&1) ? cgi.shFemaleHair : cgi.shPHead, fc(150, cs.haircolor, 2));
-    humanoid_eyes(V, cs.eyecolor, cs.skincolor);
+    queuehair(VHEAD1, (cs.charid&1) ? cgi.shFemaleHair : cgi.shPHead, fc(150, cs.haircolor, 2), cs.face_visible);
+    humanoid_eyes(V, cs.eyecolor, cs.skincolor, cs.eyes_visible);
     }
 
   #if CAP_COMPLEX2
@@ -696,7 +696,7 @@ EX void drawMimic(eMonster m, cell *where, const shiftmatrix& V, color_t col, do
       queuepoly(VHEAD, cgi.shSkullEyes, darkena(col, 2, 0xC0));
       }
     else {
-      queuepoly(VHEAD1, (cs.charid&1) ? cgi.shFemaleHair : cgi.shPHead,  darkena(col, 1, 0XC0));
+      queuehair(VHEAD1, (cs.charid&1) ? cgi.shFemaleHair : cgi.shPHead,  darkena(col, 1, 0XC0), cs.face_visible);
       queuepoly(VHEAD, cgi.shPFace,  darkena(col, 0, 0XC0));
       }
     if(cs.charid&1)
@@ -707,7 +707,7 @@ EX void drawMimic(eMonster m, cell *where, const shiftmatrix& V, color_t col, do
       queuepoly(VBODY2 * VBS, cgi.shPrincessDress,  darkena(col, 1, 0XC0));
     if(id == pshRatling) queuepoly(VLEG, cgi.shRatTail, darkena(col, 1, 0xC0));
 
-    if(&body != &cgi.shYeti) humanoid_eyes(V,  0xFF, darkena(col, 0, 0x40));
+    if(&body != &cgi.shYeti) humanoid_eyes(V,  0xFF, darkena(col, 0, 0x40), cs.eyes_visible);
     }
   }
 

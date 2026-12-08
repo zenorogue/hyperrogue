@@ -237,10 +237,14 @@ typedef complex<ld> cld;
 
 typedef unsigned color_t;
 
+enum class dbool { dfalse, dtrue, ddefault };
+
 struct charstyle {
   int charid;
   color_t skincolor, haircolor, dresscolor, swordcolor, dresscolor2, uicolor, eyecolor, bowcolor, bowcolor2;
   bool lefthanded;
+  dbool face_visible;
+  int eyes_visible;
   };
 
 enum eStereo { sOFF, sAnaglyph, sLR, sODS, sPanini, sStereographic, sEquirectangular, sCylindrical };
