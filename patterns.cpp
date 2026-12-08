@@ -1018,7 +1018,7 @@ RULE50(0x1df, 0x0c6, 0x1ae, 0x0ff, 0x0df, 0x1b7, 0x0f7, 0x1a6)
 #undef RULE50
 
 EX int firstfiftyval(int d) {
-  if(S7 == 8 && d > 3) d--;
+  if(S7 > 7) d = (d * 7 + (S7/2-1)) / S7;
   return fiftytable[0][d];
   }
 
