@@ -574,7 +574,9 @@ hpcshape
   /* this corresponds to 3-colorability so it can be 0, 1, 2 */
   #define GOLDBERG_SHAPETYPES 3
   /* this can be as big as S7 */
+  #ifndef GOLDBERG_DEGREE_LIMIT
   #define GOLDBERG_DEGREE_LIMIT 12
+  #endif
   /* this is S6 so it can be 6 or 8 */
   #define GOLDBERG_SUBDEGREE_LIMIT 8
 
