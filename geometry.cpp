@@ -571,6 +571,13 @@ hpcshape
   
   /* Goldberg parameters */
   #if CAP_GP
+  /* this corresponds to 3-colorability so it can be 0, 1, 2 */
+  #define GOLDBERG_SHAPETYPES 3
+  /* this can be as big as S7 */
+  #define GOLDBERG_DEGREE_LIMIT 12
+  /* this is S6 so it can be 6 or 8 */
+  #define GOLDBERG_SUBDEGREE_LIMIT 8
+
   struct gpdata_t {
     vector<array<array<array<transmatrix, 6>, GOLDBERG_LIMIT>, GOLDBERG_LIMIT>> Tf;
     transmatrix corners;
@@ -578,7 +585,7 @@ hpcshape
     transmatrix rotator;
     ld alpha, scale;
     int area;
-    int pshid[3][8][GOLDBERG_LIMIT][GOLDBERG_LIMIT][8];
+    int pshid[GOLDBERG_SHAPETYPES][GOLDBERG_DEGREE_LIMIT][GOLDBERG_LIMIT][GOLDBERG_LIMIT][GOLDBERG_SUBDEGREE_LIMIT];
     vector<array<int, 5>> id_to_params;
     map<vector<int>, int> field_data;
     };

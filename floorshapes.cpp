@@ -827,11 +827,11 @@ void geometry_information::generate_floorshapes_for(int id, cell *c) {
 EX namespace gp {
   
   EX void clear_plainshapes() {
-    for(int m=0; m<3; m++)
-    for(int sd=0; sd<8; sd++)
+    for(int m=0; m<GOLDBERG_SHAPETYPES; m++)
+    for(int sd=0; sd<GOLDBERG_DEGREE_LIMIT; sd++)
     for(int i=0; i<GOLDBERG_LIMIT; i++)
     for(int j=0; j<GOLDBERG_LIMIT; j++)
-    for(int k=0; k<8; k++)
+    for(int k=0; k<GOLDBERG_SUBDEGREE_LIMIT; k++)
       cgi.gpdata->pshid[m][sd][i][j][k] = -1;
     }
 

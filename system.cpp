@@ -1585,6 +1585,9 @@ EX void set_geometry(eGeometry target) {
       if(gp::param.second && gp::param.second != gp::param.first)
         gp::param.second = 0;
       }
+    if(GOLDBERG_INV && S7 > 12) {
+      variation = eVariation::bitruncated;
+      }
     #endif
     if(DUAL && geometry != gArchimedean && !mhybrid)
       variation = ginf[geometry].default_variation;

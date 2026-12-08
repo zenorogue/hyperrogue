@@ -736,6 +736,7 @@ EX namespace gp {
     }
 
   EX bool check_limits(loc v) {
+    if(S7 > 12) return false;
     return rotate_and_check_limits(v);
     }
 
