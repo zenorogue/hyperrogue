@@ -1106,7 +1106,7 @@ struct dim_listener {
     dl_list = this;
     prev = &dl_list;
     }
-  ~dim_listener() {
+  virtual ~dim_listener() {
     if(next) next->prev = prev;
     *prev = next;
     }

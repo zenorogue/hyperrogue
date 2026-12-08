@@ -72,6 +72,12 @@ struct gamedata {
       }
     }
 
+   /* on a pointer,  */
+  template<class T> void act_reset(T& x, const T& value) {
+    act(x);
+    if(storing()) x = value;
+    }
+
   /** old name, for backward compatibility */
   template<class T> void store(T& x) { act(x); }
   };
@@ -103,7 +109,7 @@ void gamedata_all(gamedata& gd) {
   gd.act(firstland);
   gd.act(currentmap);
   gd.act(cwt);
-  gd.act(dl_list);
+  gd.act_reset(dl_list, nullptr);
   gd.act(shmup::on);
   gd.act(land_structure);
   gd.act(*current_display);
