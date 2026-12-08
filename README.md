@@ -35,14 +35,39 @@ The game dynamically generates new parts of the world as you move. Due to nature
 
 You can aim for the Orb of Yendor, or you can simply aim for as high score as possible.
 
-## Modifications
+## But all of this can be changed. Is it even a game?
 
-OK, now lots of the above can be changed. You can change the geometry and topology (to Euclidean, spherical, or even to nonisotropic 3D geometries). You can play challenges based on
-various in-game quests, and even try some other game genres in non-Euclidean spaces (roguelite aka shmup, racing, peaceful puzzles).
+OK, now lots of the above can be changed.
+
+* While HyperRogue has been originally designed to be played on a tiling of the hyperbolic plane constructed from heptagons and hexagons, lots of other geometries, topologies, and tilings
+  are implemented in the game. Want to play on the recently discovered Euclidean 'aperiodic hat' tiling? Yes, this is possible! See [the HyperRogue geometry page](https://www.roguetemple.com/z/hyper/geoms.php) for details.
+
+* While (similar to most other hyperbolic visualizations) the game uses the Poincaré disk model by default, dozens of projections are supported. See the [Models and projections](https://www.roguetemple.com/z/hyper/models.php) page.
+ Graphics are also highly configurable (classic roguelike ASCII mode? change the colors? change how various in-game objects look? and more).
+
+* While HyperRogue started as a 2D game, you can also play it in a 3D view, similar to old first-person shooters. There are multiple ways of embedding 2D geometries in 3D non-Euclidean geometries
+that can be applied for this. The world itself can also be fully 3D (or 4D if you count the extra dimension suggested by hills, pools and chasms), and that includes anisotropic geometries
+such as Solv and Nil, rather than just the constant curvature ones.
+
+* HyperRogue has started as a small, weird technical experiment, but it turned out that hyperbolic geometry combined with basic roguelike rules (time moves only when you move on a grid)
+makes for exceptionally great gameplay. There are multiple gameplay modes which exhibits
+different facets of it. Orb Strategy Mode focuses more on resource management, Pure Tactics Mode lets you master indiviual lands, line-of-sight and weapon modes change the
+basic aspects of the game, casual mode allows you to save the game.
+
+* On top of that, there are game modes which change the classic roguelike gameplay to something completely different. This includes:
+real-time non-grid-based 'shmup' mode, real-time racing mode, and a peaceful puzzle mode. Play the "shmup mode" in first-person mode, and then the game becomes a first-person shooter!
+
+* Last but not least, HyperRogue is great if you just want to play with tilings, topologies and geometries (and not playing a game).
+Want to create a paper model of a hyperbolic plane?
+Want to print out a weird Euclidean tiling? Want to create an RPG campaign taking place in a non-Euclidean world, and need a tool in which you could draw the map? Want to create a hyperbolic
+picture that you could use in your math paper? Want to load Escher's Circle Limit graphics as a texture and walk on them?
+Are you an amateur mathematician working on periodic tilings, and you need a tool that can visualize the tilings you create?
+All of this is possible in HyperRogue, and even more in the RogueViz engine!
 
 ## RogueViz
 
-HyperRogue uses [RogueViz](http://roguetemple.com/z/hyper/rogueviz.php), which is our engine for non-Euclidean games, computations and visualizations. This repo includes the source code of RogueViz demos in subdirectory `rogueviz`, but
+HyperRogue uses [RogueViz](http://roguetemple.com/z/hyper/rogueviz.php), which is our engine for non-Euclidean games, computations and visualizations.
+This repo includes the source code of RogueViz demos in subdirectory `rogueviz`, but
 not the data, which is available on [itch.io](https://zenorogue.itch.io/rogueviz). RogueViz is funded by the National Science Centre, Poland, grant UMO-2019/35/B/ST6/04456.
 
 ## Development ##
