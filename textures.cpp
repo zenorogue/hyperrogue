@@ -261,15 +261,27 @@ bool texture_data::readtexture(string tn) {
   FILE *f = fopen(tn.c_str(), "rb");
   if(!f) { perror("fopen"); printf("failed to open file %s\n", tn.c_str()); return false; }
   png_structp png = png_create_read_struct(PNG_LIBPNG_VER_STRING, NULL, NULL, NULL);
-  if(!png) { printf("failed to create_read_struct\n"); return false; }
+  if(!png) {
+    printf("failed to create_read_struct\n");
+    fclose(f);
+    return false;
+    }
+  png_infop info = png_create_info_struct(png);
+  if(!info) {
+    printf("failed to create_info_struct\n");
+    png_destroy_read_struct(&png, (png_infopp)nullptr, (png_infopp)nullptr);
+    fclose(f);
+    return false;
+    }
   if(setjmp(png_jmpbuf(png))) { 
     printf("failed to read\n");
+    png_destroy_read_struct(&png, &info, (png_infopp)nullptr);
+    fclose(f);
     return false;  
     }
   png_init_io(png, f);
 
   // set the expected format
-  png_infop info = png_create_info_struct(png);
   png_read_info(png, info);
   tx = png_get_image_width(png, info);
   ty = png_get_image_height(png, info);    
@@ -298,6 +310,7 @@ bool texture_data::readtexture(string tn) {
     row_pointers[y] = (png_bytep) & origpixels[y * tx];
 
   png_read_image(png, &row_pointers[0]);
+  png_destroy_read_struct(&png, &info, (png_infopp)nullptr);
   fclose(f);
 
   for(int i=0; i<ty*tx; i++)
