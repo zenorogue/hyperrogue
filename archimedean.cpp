@@ -1102,8 +1102,8 @@ auto hook =
 + addHook(hooks_gamedata_geo, 200, [] (gamedata* gd) {
     /* note: need to check geometry directly, fake/product/converted tilings will call us recursively */
     if(geometry == gArchimedean) {
-      gd->act_ptr(ginf[gArchimedean]);
-      gd->act_ptr(current);
+      gd->act(ginf[gArchimedean]);
+      gd->act(current);
       }
     });
 #endif

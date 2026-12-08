@@ -1913,7 +1913,7 @@ EX namespace hybrid {
 
 auto hybridhook = addHook(hooks_gamedata_geo, 200, [] (gamedata* gd) {
   if(among(geometry, gProduct, gTwistedProduct)) {
-    gd->act_ptr(ginf[geometry]);
+    gd->act(ginf[geometry]);
     hybrid::in_underlying_geometry([gd] {
       gd->act(geometry);
       gd->act(variation);

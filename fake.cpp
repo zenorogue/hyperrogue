@@ -849,7 +849,7 @@ int readArgs() {
 auto fakehook = addHook(hooks_args, 100, readArgs)
 + addHook(hooks_gamedata_geo, 200, [] (gamedata* gd) {
     if(in()) {
-      gd->act_ptr(ginf[geometry]);
+      gd->act(ginf[geometry]);
       fake::in_underlying_geometry([gd] {
         gd->act(geometry);
         gd->act(variation);

@@ -2822,7 +2822,7 @@ int readRuleArgs() {
   }
 
 auto hook = addHook(hooks_args, 100, readRuleArgs)
-  + addHook(hooks_gamedata_geo, 250, [] (gamedata* gd) { gd->act_ptr(treestates); gd->act(rule_root); });
+  + addHook(hooks_gamedata_geo, 250, [] (gamedata* gd) { gd->act(treestates); gd->act(rule_root); });
 
 #endif
 

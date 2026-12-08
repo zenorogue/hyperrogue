@@ -34,18 +34,18 @@ struct gamedata {
   bool storing() { return among(mode, gdmode::record_and_stop, gdmode::switch_out); }
   bool unstoring() { return mode == gdmode::switch_to; }
 
-  template<class T> void act(T& x) {
+  template<class T> void act_trivial(T& x, gdmode m) {
     int ssize = sizeof(x);
     if(ssize & 7) ssize = (ssize | 7) + 1;
-    if(mode == gdmode::record_and_stop) {
+    if(m == gdmode::record_and_stop) {
       record.resize(index+ssize);
       ::new (&record[index]) T(x);
       }
-    if(mode == gdmode::switch_out) {
+    if(m == gdmode::switch_out) {
       record.resize(index+ssize);
       ::new (&record[index]) T(std::move(x));
       }
-    if(mode == gdmode::switch_to) {
+    if(m == gdmode::switch_to) {
       T& at = *((T*) (void*) &(record[index]));
       x = std::move(at);
       at.~T();
@@ -53,29 +53,29 @@ struct gamedata {
     index += ssize;
     }
 
-  /* act might not work correctly because of internal pointers in some structures such as std::string */
-  /* used act_ptr instead to avoid the issue */
-  template<class T> void act_ptr(T& x) {
-    if(mode == gdmode::record_and_stop) {
+  template<class T> void act_nontrivial(T& x, gdmode m) {
+    if(m == gdmode::record_and_stop) {
       T* copy = new T(x);
-      act(copy);
+      act_trivial(copy, m);
       }
-    if(mode == gdmode::switch_out) {
+    if(m == gdmode::switch_out) {
       T* copy = new T(std::move(x));
-      act(copy);
+      act_trivial(copy, m);
       }
-    if(mode == gdmode::switch_to) {
+    if(m == gdmode::switch_to) {
       T* copy = nullptr;
-      act(copy);
+      act_trivial(copy, m);
       x = std::move(*copy);
       delete copy;
       }
     }
 
-   /* on a pointer,  */
-  template<class T> void act_reset(T& x, const T& value) {
-    act(x);
-    if(storing()) x = value;
+  template<class T, typename std::enable_if<std::is_trivially_copyable<T>::value, int>::type = 0> void act(T& x, gdmode m) { act_trivial(x, m); }
+  template<class T, typename std::enable_if<!std::is_trivially_copyable<T>::value, int>::type = 0> void act(T& x, gdmode m) { act_nontrivial(x, m); }
+  template<class T> void act(T& x) { act(x, mode); }
+  template<class T> void act_reset_on_stop(T& x, const T& value = {}) {
+    if(mode == gdmode::record_and_stop) { act(x, gdmode::switch_out); x = value; }
+    else act(x, mode);
     }
 
   /** old name, for backward compatibility */
@@ -109,7 +109,7 @@ void gamedata_all(gamedata& gd) {
   gd.act(firstland);
   gd.act(currentmap);
   gd.act(cwt);
-  gd.act_reset(dl_list, nullptr);
+  gd.act_reset_on_stop(dl_list);
   gd.act(shmup::on);
   gd.act(land_structure);
   gd.act(*current_display);
@@ -123,8 +123,8 @@ void gamedata_all(gamedata& gd) {
     if(gd.unstoring()) hybrid::underlying_cgip->use_count--;
     }
   gd.act(hybrid::underlying_cgip);
-  gd.act_ptr(vid.projection_config);
-  gd.act_ptr(vid.rug_config);
+  gd.act(vid.projection_config);
+  gd.act(vid.rug_config);
   gd.act(vid.yshift);
   gd.act(vid.plevel_factor);
   gd.act(vid.binary_width);

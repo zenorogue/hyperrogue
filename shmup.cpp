@@ -2955,20 +2955,19 @@ EX void clearMemory() {
 
 void gamedata(hr::gamedata* gd) { 
   if(true) {
-    gd->store(pc[0]); // assuming 1 player!
-    gd->store(nextmove);
-    gd->store(curtime);
-    gd->store(nextdragon);
-    gd->store(visibleAt);
-    gd->store(traplist);
-    gd->store(active);
-    gd->store(mousetarget);
-    gd->store(lmousetarget);
-    gd->store(nonvirtual);
-    gd->store(additional);
-    if(WDIM == 3) gd->store(swordmatrix[0]); // assuming 1 player!
-    gd->store(traplist);
-    gd->store(firetraplist);
+    gd->act_reset_on_stop(pc[0]); // assuming 1 player!
+    gd->act(nextmove);
+    gd->act(curtime);
+    gd->act(nextdragon);
+    gd->act(visibleAt);
+    gd->act_reset_on_stop(traplist);
+    gd->act_reset_on_stop(firetraplist);
+    gd->act_reset_on_stop(active);
+    gd->act(mousetarget);
+    gd->act(lmousetarget);
+    gd->act_reset_on_stop(nonvirtual);
+    gd->act_reset_on_stop(additional);
+    if(WDIM == 3) gd->act(swordmatrix[0]); // assuming 1 player!
     }
   }
 
