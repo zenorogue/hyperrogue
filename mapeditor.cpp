@@ -2443,7 +2443,7 @@ EX namespace mapeditor {
   // fake key sent to change the color
   static constexpr int COLORKEY = (-10000); 
 
-  EX shiftmatrix drawtrans, drawtransnew;
+  EX shiftmatrix drawtrans = shiftless(Id);
 
   #if CAP_POLY
   void loadShape(int sg, int id, hpcshape& sh, int d, int layer) {
@@ -3592,10 +3592,6 @@ EX namespace mapeditor {
     return false;
   #else
   
-    // floors handled separately
-    if(c && c == drawcell && editingShape(group, id) && group != sgFloor)
-      drawtrans = V;
-
     usershape *us = usershapes[group][id];
     if(us) {
       cgi.require_usershapes();
@@ -3615,9 +3611,13 @@ EX namespace mapeditor {
         }
       }
   
-    if(cmode & sm::DRAW && !drawing_tool) {
+    if((cmode & sm::DRAW) && !drawing_tool && editingShape(group, id)) {
 
-      if(c == drawcell && EDITING_TRIANGLES && mapeditor::editingShape(group, id)) {
+      // floors handled separately
+      if(c && c == drawcell && group != sgFloor)
+        drawtrans = V;
+
+      if(c == drawcell && EDITING_TRIANGLES) {
         if(!us) return false;
         usershapelayer &ds(us->d[mapeditor::dslayer]);
         for(int i=0; i<isize(ds.list); i++) {
@@ -3628,7 +3628,7 @@ EX namespace mapeditor {
           }
         }
 
-      if(mapeditor::editingShape(group, id) && !EDITING_TRIANGLES) {
+      if(!EDITING_TRIANGLES) {
   
         /* for(int a=0; a<isize(ds.list); a++) {
           hyperpoint P2 = V * ds.list[a];

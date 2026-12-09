@@ -1505,6 +1505,9 @@ int taildist(cell *c) {
 EX bool drawMonster(const shiftmatrix& Vparam, int ct, cell *c, color_t col, color_t asciicol) {
   #if CAP_SHAPES
 
+  eMonster m = c->monst;
+  if(!m && c->cpdist > 0) return false;
+
   bool darkhistory = history::includeHistory && history::inkillhistory.count(c);
   color_t outline = OUTLINE_NONE;
 
@@ -1539,8 +1542,6 @@ EX bool drawMonster(const shiftmatrix& Vparam, int ct, cell *c, color_t col, col
   shiftmatrix Vb = Vparam; nospinb = applyAnimation(c, Vb, footphaseb, LAYER_BIG);
 //  nospin = true;
 
-  eMonster m = c->monst;
-  
   bool half_elliptic = elliptic && GDIM == 3 && WDIM == 2;
   bool mirrored = det(Vparam.T) > 0;
   
@@ -1944,7 +1945,7 @@ EX bool drawMonster(const shiftmatrix& Vparam, int ct, cell *c, color_t col, col
     res = res && drawMonsterTypeDH(m, c, Vs, col, darkhistory, footphase, asciicol);
     }
   
-  for(int i=0; i<numplayers(); i++) if(c == playerpos(i) && !shmup::on && mapeditor::drawplayer && 
+  if(c->cpdist == 0) for(int i=0; i<numplayers(); i++) if(c == playerpos(i) && !shmup::on && mapeditor::drawplayer && 
     !(hardcore && !canmove)) {
     bool mirr = multi::players > 1 ? multi::player[i].mirrored : cwt.mirrored;
     if(half_elliptic && mirr != mirrored) continue;
