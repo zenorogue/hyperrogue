@@ -2630,7 +2630,7 @@ void celldrawer::draw_monster_full() {
   
   if(c->cpdist == 0 && mapeditor::drawplayer && !shmup::on) { 
     asciichar = '@'; 
-    if(!mmitem) asciicol = moncol = cheater ? 0xFF3030 : 0xD0D0D0; 
+    if(!mmitem) asciicol = moncol = cheater ? 0xFF3030 : minf[moPlayer].color; 
     if(doHighlight())
       asciiborder = OUTLINE_FRIEND >> 8;
     }

@@ -3113,7 +3113,7 @@ void shmup::monster::draw(struct hr::celldrawer& cd) {
               drawShield(view, itWarning);
             if(m->stunoff > curtime)
               drawStunStars(view, 1 + (m->stunoff - curtime-1)/300);
-            drawMonsterType(moPlayer, c, view, 0xFFFFFFC0, m->footphase, 0xFFFFFFC0);
+            drawMonsterType(moPlayer, c, view, minf[moPlayer].color, m->footphase, minf[moPlayer].color);
             }
           }
 

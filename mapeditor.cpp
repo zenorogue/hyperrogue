@@ -3041,7 +3041,7 @@ EX namespace mapeditor {
     
     auto sId = shiftless(Id);
     if(sg == 0) {
-      multi::cpid = id, drawMonsterType(moPlayer, drawcell, sId, 0xC0C0C0, 0, 0xC0C0C0);
+      multi::cpid = id, drawMonsterType(moPlayer, drawcell, sId, minf[moPlayer].color, 0, minf[moPlayer].color);
       }
     else if(sg == 1) {
       drawMonsterType(eMonster(id), drawcell, sId, minf[id].color, 0, minf[id].color);
