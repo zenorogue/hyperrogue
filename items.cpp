@@ -755,7 +755,7 @@ EX void collectMessage(cell *c2, eItem which) {
 
 EX bool itemHiddenFromSight(cell *c) {
   return isWatery(c) && !items[itOrbInvis] && !(items[itOrbFish] && playerInWater())
-    && !(shmup::on && shmup::boatAt(c)) && !(c->cpdist <= 1 && playerInWater());
+    && !(shmup::on && shmup::boatAt(c)) && !(c->cpdist <= 1 && playerInWater() && pickable_from_water(c->item));
   }
 
 EX int barrowCount(cell *c) {
