@@ -186,6 +186,9 @@ EX namespace dual {
   /** 0 = dualmode off, 1 = in dualmode (no game chosen), 2 = in dualmode (working on one of subgames) */
   EX int state;
 
+  /** 0 = not disabling, so always save, 1 = disabling the first time around, so save just one more time, 2 = disabling the second time around, so don't save */
+  EX int disabling;
+
   /** exactly one side is Euclidean -- it should not be synchronized with the other side */
   EX bool one_euclidean;
   
@@ -232,8 +235,17 @@ EX namespace dual {
     if(k != currently_loaded) {
       // gamedata has shmup::on because tutorial needs changing it, but dual should keep it fixed
       dynamicval<bool> smon(shmup::on);
-      player_orientation[currently_loaded] = get_orientation();
-      switch_game(dgd[currently_loaded], dgd[k]);
+      switch(disabling) {
+        case 2:
+          restore(dgd[k]);
+          break;
+        case 1:
+          disabling = 2;
+          // FALLTHROUGH
+        case 0:
+          player_orientation[currently_loaded] = get_orientation();
+          switch_game(dgd[currently_loaded], dgd[k]);
+        }
       currently_loaded = k;
       }
     }
@@ -384,6 +396,7 @@ EX namespace dual {
   
   EX void disable() {
     if(!dual::state) return;
+    dynamicval<int> d(disabling, 1);
     stop_game();
     state = 0;
     }
