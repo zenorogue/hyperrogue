@@ -697,6 +697,12 @@ int read_cheat_args() {
     shift(); int q = argi();
     placeItems(q, i);
     }
+  else if(argis("-IW")) {
+    PHASE(3) cheat();
+    shift(); eItem i = readItem(args());
+    shift(); int q = argi();
+    placeItemsInWater(q, i);
+    }
   else if(argis("-SM")) {
     PHASEFROM(2);
     shift(); vid.stereo_mode = eStereo(argi());
@@ -974,6 +980,10 @@ int read_cheat_args() {
     shift();
     int i = argi();
     while(i>0) i--, hrand(10);
+    }
+  else if(argis("-noboat")) {
+    start_game();
+    cwt.at->wall = waSea;
     }
   else if(argis("-W")) {
     PHASEFROM(2);

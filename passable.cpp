@@ -262,7 +262,7 @@ EX bool passable(cell *w, cell *from, flagtype flags) {
     }
     
   if(isWatery(w)) {
-    if((flags & P_ISPLAYER) && from && isWatery(from) && pickable_from_water(w->item)) ;
+    if((flags & P_ISPLAYER) && from && isWatery(from) && pickable_from_water(w->item) && !(F(P_JUMP2 | P_PHASE) && itemHiddenFromSight(w))) ;
     else if(in_gravity_zone(w)) ;
     else if(from && from->wall == waBoat && F(P_USEBOAT) && 
       (!againstCurrent(w, from) || F(P_MARKWATER)) && !(from->item == itOrbYendor)) ;

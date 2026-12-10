@@ -24,7 +24,7 @@ EX bool pickable_from_water(eItem it) {
   }
 
 EX bool cannotPickupItem(cell *c, bool telekinesis) {
-  if(pickable_from_water(c->item) && isWatery(c)) return false;
+  if(pickable_from_water(c->item) && isWatery(c) && !items[itOrbGravity]) return false;
   return itemHidden(c) && !telekinesis && !(isWatery(c) && (markOrb(itOrbFish) || markOrb(itOrbAether)));
   }
 
@@ -619,6 +619,15 @@ EX void placeItems(int qty, eItem it) {
     }
   }
 
+EX void placeItemsInWater(int qty, eItem it) {
+  int dcs = isize(dcal);
+  for(int i=1; qty && i<dcs; i++) {
+    cell *c = dcal[i];
+    if(!c->monst && !c->item && isWatery(c))
+      c->item = it, qty--;
+    }
+  }
+
 EX bool cantGetGrimoire(cell *c2, bool verbose IS(true)) {
   if(ls::any_chaos()) return false;
   if(!eubinary && !c2->master->alt) return false;
@@ -755,7 +764,8 @@ EX void collectMessage(cell *c2, eItem which) {
 
 EX bool itemHiddenFromSight(cell *c) {
   return isWatery(c) && !items[itOrbInvis] && !(items[itOrbFish] && playerInWater())
-    && !(shmup::on && shmup::boatAt(c)) && !(c->cpdist <= 1 && playerInWater());
+    && !(shmup::on && shmup::boatAt(c)) && !(c->cpdist <= 1 && playerInWater() && !items[itOrbGravity])
+    && !(c->cpdist <= 1 && playerInWater() && items[itOrbAether]);
   }
 
 EX int barrowCount(cell *c) {
