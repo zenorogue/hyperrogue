@@ -2587,7 +2587,7 @@ void activate_monsters_at(cell *c) {
     enemy->torigin = c;
     enemy->type = c->monst;
     if(enemy->type == moButterfly)
-      enemy->torigin = createMov(c, (c->mondir + 419) % c->type);
+      enemy->torigin = createMov(c, gmod(c->mondir - 1, c->type));
     enemy->hitpoints = c->hitpoints;
     if(c->wall == waBoat && isLeader(c->monst)) 
       enemy->inBoat = true, c->wall = waSea;
