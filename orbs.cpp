@@ -1613,7 +1613,7 @@ EX eItem targetRangedOrb(cell *c, orbAction a) {
   if(!shmup::on && items[itOrbIllusion]
     && CHK(c->monst == moNone, XLAT("Cannot cast illusion on a monster!"))
     && CHK(c->item == itNone || itemHidden(c), XLAT("Cannot cast illusion on an item!"))
-    && INI && CHK_ROLLBACK(passable(c, NULL, P_MIRROR), XLAT("Cannot cast illusion here!"))) {
+    && INI && CHK_ROLLBACK(passable(c, NULL, P_ISPLAYER | P_TELE | P_MIRROR), XLAT("Cannot cast illusion here!"))) {
     if(!isCheck(a)) {
       changes.commit(), placeIllusion(c), apply_impact(c);
       }

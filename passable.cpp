@@ -254,7 +254,7 @@ EX bool passable(cell *w, cell *from, flagtype flags) {
     }
   
   if(in_gravity_zone(w) && gravity_state == gsAnti && !isGravityLand(w->land) && (!from || !isGravityLand(from->land))) 
-  if(!F(P_AETHER | P_BLOW | P_JUMP1 | P_BULLET | P_FLYING)) {
+  if(!F(P_AETHER | P_BLOW | P_JUMP1 | P_BULLET | P_FLYING) && !(F(P_ISPLAYER) && F(P_TELE | P_JUMP2 | P_PHASE | P_IVY))) {
     bool next_to_wall = false;
     forCellEx(c2, w) if(isJWall(c2)) next_to_wall = true;
     if(from) forCellEx(c2, from) if(isJWall(c2)) next_to_wall = true;
