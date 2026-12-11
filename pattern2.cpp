@@ -1906,7 +1906,8 @@ EX color_t random_landscape(cell *c, int mul, int div, int step, color_t base) {
   col[1] /= div;
   col[2] /= div;
   if(ISWEB) for(int a=0; a<3; a++) col[a] = (col[a] + step/2) / step * step;
-  color_t res = base + col[0] + (col[1] << 8) + (col[2] << 16);
+  color_t res = base;
+  for(int a=0; a<3; a++) part(res, a) += col[a];
   if(WDIM == 3 && (getBits(c) & 1)) res |= 0x1000000;
   return res;
   }
