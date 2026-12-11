@@ -3495,8 +3495,8 @@ EX namespace mapeditor {
     if(mapeditor::painttype == ePainttype::copy)
       mapeditor::painttype = ePainttype::monsters, mapeditor::paintwhat = 0,
       mapeditor::paintwhat_str = "clear monster";
-      if(!cheater) patterns::displaycodes = false;
-      if(!cheater) patterns::whichShape = 0;
+    if(!cheater) patterns::displaycodes = false;
+    if(!cheater) patterns::whichShape = 0;
     })
   + addHook(hooks_gamedata, 0, [] (gamedata *gd) {
     gd->ara(mapeditor::copysource, mapeditor::undo, modelcell, mapeditor::dtshapes);
