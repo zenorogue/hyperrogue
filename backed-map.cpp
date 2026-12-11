@@ -32,7 +32,6 @@ struct backed_map : dim_listener {
     for(int i: {0,1}) if(alt_cgip[i]) alt_cgip[i]->use_count--;
     }
 
-  void store(gamedata *gd);
   void clear();
   void swapdim();
   void on_dim_change() override { swapdim(); }
@@ -208,10 +207,6 @@ void backed_map::clear() {
     delete current_altmap;
     current_altmap = NULL;
     }
-  }
-
-void backed_map::store(gamedata *gd) {
-  gd->store(what_at); gd->store(where); gd->store(current_altmap);
   }
 
 void backed_map::swapdim() {
