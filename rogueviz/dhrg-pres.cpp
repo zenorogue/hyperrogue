@@ -67,13 +67,7 @@ void launch_sea() {
 
 void gamedata(hr::gamedata* gd) { 
   if(true) {
-    // gd->store(search_for); // assuming 1 player!
-    gd->store(rogueviz::vdata);
-    gd->store(rogueviz::labeler);
-    gd->store(rogueviz::legend);
-    gd->store(rogueviz::edgeinfos);
-    gd->store(rogueviz::edgetypes);
-    // gd->store(rogueviz::relmatrices);
+    gd->ara(rogueviz::vdata, rogueviz::labeler, rogueviz::legend, rogueviz::edgeinfos, rogueviz::edgetypes);
     }
   }
 

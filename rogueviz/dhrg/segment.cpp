@@ -70,9 +70,9 @@ segment *getsegment(mycell *pleft, mycell *pright, int setid, bool docreate = tr
   return p;
   }
 
-ll tally[MAXDIST];
+array<ll, MAXDIST> tally;
 
-ll *whichtally = tally;
+ll *whichtally = &tally[0];
 
 vector<segment*> acknowledged;
 

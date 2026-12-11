@@ -163,12 +163,11 @@ int dhrgArgs() {
 
 void store_gamedata(struct hr::gamedata* gd) {
   if(true) {
-    for(auto& t: tally) gd->store(t);
-    for(auto& t: edgetally) gd->store(t);
+    gd->ara(tally, edgetally);
 #ifdef BUILD_ON_HR
-    gd->store(mymap);
+    gd->ara(mymap);
 #else
-    gd->store(mroot);
+    gd->ara(mroot);
 #endif
     }
   }

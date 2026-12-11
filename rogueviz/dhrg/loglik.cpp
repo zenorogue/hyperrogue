@@ -4,8 +4,8 @@ namespace dhrg {
 
 // tally edges of the given vertex at the given index
 
-int edgetally[MAXDIST];
-int *whichedgetally = edgetally;
+array<int, MAXDIST> edgetally;
+int *whichedgetally = &edgetally[0];
 
 void tallyedgesof(int i, int delta, mycell *mc) {
   using namespace rogueviz;
