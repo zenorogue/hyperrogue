@@ -82,21 +82,23 @@ struct gamedata {
     else act(x, mode);
     }
 
-  /* This is a special case since the default does not work */
-  template<class T> void act_reset_on_stop(vector<unique_ptr<T>>& x) {
+  /* when the default does not work because something cannot be copied */
+  template<class T> void act_reset_on_stop_noncopy(T& x) {
     if(mode == gdmode::only_stop) x.clear();
     if(mode == gdmode::switch_out || mode == gdmode::record_and_stop) {
-      vector<unique_ptr<T>>* copy = new vector<unique_ptr<T>>(std::move(x));
+      T* copy = new T(std::move(x));
       act_trivial(copy, mode);
       x.clear();
       }
     if(mode == gdmode::switch_to) {
-      vector<unique_ptr<T>>* copy = nullptr;
+      T* copy = nullptr;
       act_trivial(copy, mode);
       x = std::move(*copy);
       delete copy;
       }
     }
+
+  template<class T> void act_reset_on_stop(vector<unique_ptr<T>>& x) { act_reset_on_stop_noncopy(x); }
 
   /* act_reset_on_stop on all arguments */
   template<class C1, class... CS> void ara(C1& c1, CS&... cs) { act_reset_on_stop(c1); ara(cs...); }
