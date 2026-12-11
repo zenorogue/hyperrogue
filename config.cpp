@@ -868,7 +868,7 @@ shared_ptr<custom_parameter> param_custom_int(T& val, const parameter_names& n, 
   u->custom_load = [&val] (const string& s) { val = (T) parseint(s); };
   u->custom_save = [&val] { return its(int(val)); };
   u->custom_do_save = [dft, &val] { return int(val) != dft; };
-  u->custom_clone = [&u] (struct local_parameter_set& lps, void *value) { auto val = (int*) value; return param_i(*val, lps.mod(&*u), *val); };
+  auto up = u.get(); u->custom_clone = [up] (struct local_parameter_set& lps, void *value) { auto val = (int*) value; return param_i(*val, lps.mod(up), *val); };
   u->custom_reset = [dft, &val] { val = (T) dft; };
   u->default_key = key;
   u->is_editable = true;
@@ -888,7 +888,7 @@ EX shared_ptr<custom_parameter> param_custom_ld(ld& val, const parameter_names& 
   u->custom_load = [&val] (const string& s) { val = parseld(s); };
   u->custom_save = [&val] { return fts(val, 10); };
   u->custom_do_save = [dft, &val] { return val != dft; };
-  u->custom_clone = [&u] (struct local_parameter_set& lps, void *value) { auto val = (ld*) value; return param_f(*val, lps.mod(&*u), *val); };
+  auto up = u.get(); u->custom_clone = [up] (struct local_parameter_set& lps, void *value) { auto val = (ld*) value; return param_f(*val, lps.mod(up), *val); };
   u->custom_reset = [dft, &val] { val = dft; };
 
   u->default_key = key;
@@ -914,7 +914,7 @@ EX shared_ptr<custom_parameter> param_colortable(colortable& val, const paramete
     return str;
     };
   u->custom_do_save = [dft, &val] { return val != dft; };
-  u->custom_clone = [&u] (struct local_parameter_set& lps, void *value) { auto val = (colortable*) value; return param_colortable(*val, lps.mod(&*u)); };
+  auto up = u.get(); u->custom_clone = [up] (struct local_parameter_set& lps, void *value) { auto val = (colortable*) value; return param_colortable(*val, lps.mod(up)); };
   u->custom_reset = [dft, &val] { val = dft; };
 
   u->default_key = 0;
@@ -3559,7 +3559,7 @@ EX shared_ptr<custom_parameter> param_ccolor(ccolor::data*& val, const parameter
   u->custom_affect = [&val] (void *v) { return &val == v; };
   u->custom_load = [&val] (const string& s) { for(auto c: ccolor::all) if(c->name == s) val = c; };
   u->custom_save = [&val] { return val->name; };
-  u->custom_clone = [&u] (struct local_parameter_set& lps, void *value) { auto val = (ccolor::data**) value; return param_ccolor(*val, lps.mod(&*u)); };
+  auto up = u.get(); u->custom_clone = [up] (struct local_parameter_set& lps, void *value) { auto val = (ccolor::data**) value; return param_ccolor(*val, lps.mod(up)); };
   return u;
   }
 
