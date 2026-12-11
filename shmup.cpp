@@ -76,6 +76,7 @@ struct monster : cell_content, dim_listener {
     reset();
     split_tick = -1; split_owner = -1;
     no_targetting = false;
+    isVirtual = false;
     dead = false; inBoat = false; parent = nullptr;
     }
 
