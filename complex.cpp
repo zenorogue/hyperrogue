@@ -539,14 +539,20 @@ struct info {
   
   EX int reviveAt;
   
-  EX vector<info*> infos;
+  EX vector<unique_ptr<info>> infos;
   
   void assign(info *i) {
     if(i->alt) i->alt->emeraldval = i->id;
     }
-  
+
+  EX info *create_info() {
+    info *p = new info;
+    infos.push_back((std::unique_ptr<info>)p);
+    return infos.back().get();
+    }
+
   EX int newInfo(cell *c) {
-    info *i = new info;
+    auto i = create_info();
     i->prison = c;
     i->princess = c;
     i->alt = c->master->alt;
@@ -554,13 +560,12 @@ struct info {
     i->bestdist = 0;
     i->bestnear = OUT_OF_PRISON;
     i->together = -INF;
-    infos.push_back(i);
     assign(i);
     return i->id;
     }
   
   EX void newFakeInfo(cell *c) {
-    info *i = new info;
+    auto i = create_info();
     i->prison = NULL;
     i->princess = c;
     i->alt = NULL;
@@ -568,7 +573,6 @@ struct info {
     i->bestdist = items[itSavedPrincess] ? OUT_OF_PALACE : OUT_OF_PRISON;
     i->bestnear = 0;
     i->together = -INF;
-    infos.push_back(i);
     assign(i);
     }
   
@@ -579,18 +583,18 @@ struct info {
     int ev = c->master->alt->alt->emeraldval; // NEWYEARFIX
     if(ev < 0 || ev >= isize(infos)) return NULL;
     if(infos[ev]->alt != c->master->alt->alt) return NULL;
-    return infos[ev];
+    return infos[ev].get();
     }
   
   EX info *getPrincessInfo(cell *c) {
     for(int i=0; i<isize(infos); i++) if(infos[i]->princess == c) {
       while(i) {
-        infos[i]->id = i-1; assign(infos[i]);
-        infos[i-1]->id = i; assign(infos[i-1]);
+        infos[i]->id = i-1; assign(infos[i].get());
+        infos[i-1]->id = i; assign(infos[i-1].get());
         swap(infos[i], infos[i-1]);
         i--;
         }
-      return infos[i];
+      return infos[i].get();
       }
     return NULL;
     }
@@ -603,11 +607,6 @@ struct info {
     else return celldistAlt(c);
     }
   
-  void clear() {
-    for(int i=0; i<isize(infos); i++) delete infos[i];
-    infos.clear();
-    }
- 
   bool bringBackAt(cell *c) {
     if(!c) return false;
     if(!passable(c, NULL, 0)) return false;
@@ -620,7 +619,7 @@ struct info {
     info *inf = NULL;
     for(int i=0; i<isize(infos); i++) {
       if(infos[i]->princess && infos[i]->bestdist == OUT_OF_PALACE && isPrincess(infos[i]->princess->monst))
-        inf = infos[i];
+        inf = infos[i].get();
       }
     if(inf) { inf->princess->monst = moNone; inf->princess = c; }
     else newFakeInfo(c);
@@ -1664,13 +1663,9 @@ EX namespace mirror {
   static constexpr int CACHESIZE = 1<<12; // must be a power of 2
   static constexpr int CACHEMASK = CACHESIZE-1;
     
-  pair<cell*, cellwalker> cache[CACHESIZE];
+  array<pair<cell*, cellwalker>, CACHESIZE> cache;
   int nextcache;
   
-  void clearcache() {
-    for(int i=0; i<CACHESIZE; i++) cache[i].first = NULL;
-    }
-
   EX cellwalker reflect(const cellwalker& cw) {
     if(!cw.at) return cw;
     if((cw.at->landparam & 255) == 0) {
@@ -3562,46 +3557,22 @@ EX namespace ca {
     }
 EX }
 
-auto ccm = addHook(hooks_clearmemory, 0, [] () {
-  heat::offscreen_heat.clear();
-  heat::offscreen_fire.clear();
-  princess::clear();
-  mirror::mirrors.clear();
-  clearing::bpdata.clear();
-  clearing::stats.clear();
-  clearing::score.clear();
-  tortoise::emap.clear();
-  kraken::half_killed.clear();
-  tortoise::babymap.clear();
-  dragon::target = NULL;
-  #if CAP_FIELD
-  prairie::lasttreasure = NULL;
-  prairie::enter = NULL;
-  prairie::tchoices.clear();
-  prairie::beaststogen.clear();
-  #endif
-  mirror::clearcache();
-  ca::changed.clear();
-  }) +
-  addHook(hooks_gamedata, 0, [] (gamedata* gd) {
-    gd->store(heat::offscreen_heat);
-    gd->store(heat::offscreen_fire);
-    gd->store(princess::infos);
-    gd->store(mirror::mirrors);
-    gd->store(clearing::bpdata);
-    gd->store(tortoise::emap);
-    gd->store(tortoise::babymap);
-    gd->store(prairie::lasttreasure);
-    gd->store(prairie::enter);
-    gd->store(prairie::tchoices);
-    gd->store(prairie::beaststogen);
-    gd->store(sword::dir);
-    gd->store(elec::haveelec);
-    gd->store(elec::havecharge);
-    gd->store(elec::lightningfast);
-    gd->store(elec::havethunder);
-    gd->store(elec::afterOrb);
-    gd->store(ca::changed);
+auto ccm = addHook(hooks_gamedata, 0, [] (gamedata* gd) {
+    gd->ara(heat::offscreen_heat, heat::offscreen_fire);
+
+    gd->ara(princess::infos, kraken::half_killed, dragon::target, ca::changed);
+
+    gd->ara(mirror::mirrors, mirror::cache);
+
+    gd->ara(clearing::bpdata, clearing::stats, clearing::score);
+    gd->ara(tortoise::emap, tortoise::babymap);
+
+    gd->ara(elec::haveelec, elec::havecharge, elec::lightningfast, elec::havethunder, elec::afterOrb);
+
+    #if CAP_FIELD
+    gd->ara(prairie::lasttreasure, prairie::enter, prairie::tchoices, prairie::beaststogen);
+    #endif
+    gd->act(sword::dir);
     }) +
   addHook(hooks_removecells, 0, [] () {
     for(cell *c: removed_cells) clearing::score.erase(c);
@@ -3609,14 +3580,13 @@ auto ccm = addHook(hooks_clearmemory, 0, [] () {
     for(cell *c: removed_cells) kraken::half_killed.erase(c);
     eliminate_if(heat::offscreen_heat, is_cell_removed);
     eliminate_if(heat::offscreen_fire, is_cell_removed);
-    eliminate_if(princess::infos, [] (princess::info*& i) { 
+    eliminate_if(princess::infos, [] (unique_ptr<princess::info>& i) { 
       if(is_cell_removed(i->princess) || is_cell_removed(i->prison)) { 
         DEBB(debug_memory, ("removing a princess"))
         if(i->princess && !is_cell_removed(i->princess)) {
           DEBB(debug_memory, ("faking a princess"))
           princess::newFakeInfo(i->princess);
           }
-        delete i; 
         return true;
         }
       return false; 

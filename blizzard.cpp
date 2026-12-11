@@ -251,16 +251,8 @@ EX void drawArrowTraps() {
     }
   }
 
-auto ccm_blizzard = addHook(hooks_clearmemory, 0, [] () {
-  arrowtraps.clear();
-  blizzardcells.clear();
-  bcells.clear();
-  }) + 
-+ addHook(hooks_gamedata, 0, [] (gamedata* gd) {
-  gd->store(arrowtraps);
-  gd->store(blizzardcells);
-  gd->store(bcells);
-  gd->store(blizzard_N);
+auto ccm_blizzard = addHook(hooks_gamedata, 0, [] (gamedata* gd) {
+  gd->ara(arrowtraps, blizzardcells, bcells, blizzard_N);
   })
 + addHook(hooks_removecells, 0, [] () {
   eliminate_if(arrowtraps, is_cell_removed);

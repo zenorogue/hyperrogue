@@ -1534,11 +1534,11 @@ EX void stop_game() {
   princess::reviveAt = 0;
   princess::forceVizier = false;
   princess::forceMouse = false;
+  seenSevenMines = false;
   #if CAP_COMPLEX2
   camelot::knighted = 0;
   #endif
   // items[itGreenStone] = 100;
-  game_active = false;
   movehints_ticks = 0;
   clearMemory();
 #if CAP_DAILY
@@ -1837,6 +1837,7 @@ EX purehookset hooks_clearmemory;
 
 EX void clearMemory() {
   callhooks(hooks_clearmemory);
+  only_stop();
   }
 
 EX bool fixseed = false;
@@ -2006,43 +2007,13 @@ EX void load_mode_from_file(const string& fname) {
   start_game();
   }
 
-auto cgm = addHook(hooks_clearmemory, 40, [] () {
-  pathq.clear();
-  dcal.clear();
-  clearshadow();
-  for(int i=0; i<MAXPLAYER; i++) lastmountpos[i] = NULL;
-  seenSevenMines = false;
-  recallCell = NULL;
-  butterflies.clear();
-  buggycells.clear();
-  crush_next.clear();
-  crush_now.clear();
-  rosemap.clear();
-  hv_land.clear();
-  bow::bowpath.clear();
-  bow::clear_bowpath();
-  bow::fire_mode = false;
-  for(auto &am: adj_memo) am.clear();
-  }) +
-addHook(hooks_gamedata, 0, [] (gamedata* gd) {
-  gd->store(pathq);
-  gd->store(dcal);
-  gd->store(recallCell);
-  gd->store(butterflies);
-  gd->store(buggycells);
-  gd->store(crush_now);
-  gd->store(crush_next);
-  gd->store(rosemap);
-  gd->store(airmap);
-  gd->store(adj_memo);
-  gd->store(pd_from);
-  gd->store(pd_range);
-  gd->store(pathqm);
-  gd->store(gravity_state);
-  gd->store(last_gravity_state);
-  gd->store(shpos);
-  gd->store(cshpos);
-  gd->store(gp::do_adjm);
+auto cgm = addHook(hooks_gamedata, 0, [] (gamedata* gd) {
+  gd->ara(pathq, dcal, pathqm, recallCell, buggycells, adj_memo, pd_from, pd_range, gp::do_adjm, hv_land);
+  gd->ara(bow::bowpath, bow::bowpath_map, bow::fire_mode);
+  gd->ara(butterflies, crush_now, crush_next, rosemap, airmap, gravity_state, last_gravity_state, lastmountpos);
+
+  gd->ara(shpos, cshpos);
+  if(gd->stopping()) clearshadow();
   }) +
 addHook(hooks_removecells, 0, [] () {
   eliminate_if(crush_next, is_cell_removed);

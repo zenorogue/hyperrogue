@@ -2118,17 +2118,10 @@ EX void restartGraph() {
 
 EX debugflag debug_graph_memory = {"graph_memory"};
 
-auto graphcm = addHook(hooks_clearmemory, 0, [] () {
-  indenter_finish di(debug_graph_memory, "graph_memory");
-  mouseover = centerover = lmouseover = NULL;  
-  gmatrix.clear(); gmatrix0.clear(); current_display->all_drawn_copies.clear();
-  clearAnimations();
-  })
-+ addHook(hooks_gamedata, 0, [] (gamedata* gd) {
-  gd->store(mouseover);
-  gd->store(lmouseover);
-  gd->store(current_display->radar_transform);
-  gd->store(actual_view_transform);
+auto graphcm = addHook(hooks_gamedata, 0, [] (gamedata* gd) {
+  gd->act(current_display->radar_transform);
+  gd->act(actual_view_transform);
+  gd->ara(mouseover, lmouseover, centerover, gmatrix, gmatrix0, current_display->all_drawn_copies);
   });
 
 EX void drawBug(const cellwalker& cw, color_t col) {

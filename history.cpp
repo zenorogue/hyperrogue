@@ -752,15 +752,10 @@ EX namespace history {
 
   auto hookArg = arg::add3("-playerpath", history::create_playerpath);
 
-  auto hooks = addHook(hooks_clearmemory, 0, [] () {
-    history::renderAutoband();
-    history::on = false;
-    history::killhistory.clear();
-    history::findhistory.clear();
-    history::movehistory.clear();
-    history::path_for_lineanimation.clear();
-    history::saved_ends = 0;
-    history::includeHistory = false;
+  auto hooks = addHook(hooks_clearmemory, 0, history::renderAutoband)
+   + addHook(hooks_gamedata, 0, [] (gamedata* gd) {
+    using namespace history;
+    gd->ara(history::on, killhistory, findhistory, movehistory, path_for_lineanimation, saved_ends, includeHistory);
     }) + addHook(hooks_configfile, 0, [] {
 
     param_f(lvspeed, parameter_names("lvspeed", "lineview speed"));

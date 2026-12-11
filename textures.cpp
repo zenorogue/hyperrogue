@@ -1779,7 +1779,7 @@ int textureArgs() {
 
 auto texture_hook = 
   addHook(hooks_args, 100, textureArgs)
-+ addHook(hooks_clearmemory, 100, [] () { config.data.pixels_to_draw.clear(); });
++ addHook(hooks_gamedata, 100, [] (gamedata *gd) { gd->ara(config.data.pixels_to_draw); });
 
 int lastupdate;
 

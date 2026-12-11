@@ -15,7 +15,7 @@ namespace hr {
 struct gamedata {
 
   /** we keep mode as an attribute so no need to give it as an argument to functions */
-  enum class gdmode { record_and_stop, switch_out, switch_to } mode;
+  enum class gdmode { record_and_stop, switch_out, switch_to, only_stop } mode;
 
   /** the engine for all three main functions */
   void all();
@@ -33,8 +33,11 @@ struct gamedata {
 
   bool storing() { return among(mode, gdmode::record_and_stop, gdmode::switch_out); }
   bool unstoring() { return mode == gdmode::switch_to; }
+  bool stopping() { return among(mode, gdmode::only_stop, gdmode::record_and_stop); }
+  bool only_stopping() { return mode == gdmode::only_stop; }
 
   template<class T> void act_trivial(T& x, gdmode m) {
+    if(m == gdmode::only_stop) return;
     int ssize = sizeof(x);
     if(ssize & 7) ssize = (ssize | 7) + 1;
     if(m == gdmode::record_and_stop) {
@@ -74,9 +77,30 @@ struct gamedata {
   template<class T, typename std::enable_if<!std::is_trivially_copyable<T>::value, int>::type = 0> void act(T& x, gdmode m) { act_nontrivial(x, m); }
   template<class T> void act(T& x) { act(x, mode); }
   template<class T> void act_reset_on_stop(T& x, const T& value = {}) {
-    if(mode == gdmode::record_and_stop) { act(x, gdmode::switch_out); x = value; }
+    if(mode == gdmode::only_stop) { x = value; return; }
+    else if(mode == gdmode::record_and_stop) { act(x, gdmode::switch_out); x = value; }
     else act(x, mode);
     }
+
+  /* This is a special case since the default does not work */
+  template<class T> void act_reset_on_stop(vector<unique_ptr<T>>& x) {
+    if(mode == gdmode::only_stop) x.clear();
+    if(mode == gdmode::switch_out || mode == gdmode::record_and_stop) {
+      vector<unique_ptr<T>>* copy = new vector<unique_ptr<T>>(std::move(x));
+      act_trivial(copy, mode);
+      x.clear();
+      }
+    if(mode == gdmode::switch_to) {
+      vector<unique_ptr<T>>* copy = nullptr;
+      act_trivial(copy, mode);
+      x = std::move(*copy);
+      delete copy;
+      }
+    }
+
+  /* act_reset_on_stop on all arguments */
+  template<class C1, class... CS> void ara(C1& c1, CS&... cs) { act_reset_on_stop(c1); ara(cs...); }
+  inline void ara() {}
 
   /** old name, for backward compatibility */
   template<class T> void store(T& x) { act(x); }
@@ -100,6 +124,11 @@ EX void switch_game(gamedata &where_to_store, gamedata &what_to_load) {
   restore(what_to_load);
   }
 
+/** use this to clear the game */
+EX void only_stop() {
+  gamedata stopper; stopper.mode = gamedata::gdmode::only_stop; stopper.all();
+  }
+
 EX void gamedata_geo(gamedata *gd) {
   callhooks(hooks_gamedata_geo, gd);
   }
@@ -107,9 +136,7 @@ EX void gamedata_geo(gamedata *gd) {
 void gamedata_all(gamedata& gd) {
   gd.index = 0;
   gd.act(firstland);
-  gd.act(currentmap);
-  gd.act(cwt);
-  gd.act_reset_on_stop(dl_list);
+  gd.ara(currentmap, cwt, dl_list);
   gd.act(shmup::on);
   gd.act(land_structure);
   gd.act(*current_display);
@@ -145,11 +172,7 @@ void gamedata::all() {
     specland = specialland;
     active = game_active;
     record.clear();
-    gamedata_all(*this);
-
     swap(maps, allmaps);
-    currentmap = nullptr;
-    game_active = false;
     }
   if(unstoring()) {
     geometry = geo;
@@ -157,8 +180,10 @@ void gamedata::all() {
     specialland = specland;
     game_active = active;
     swap(maps, allmaps);
-    gamedata_all(*this);
     }
+  gamedata_all(*this);
+  if(stopping() || storing())
+    game_active = false;
   }
 
 EX hookset<void(gamedata*)> hooks_gamedata, hooks_gamedata_geo;

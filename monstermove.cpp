@@ -1460,7 +1460,7 @@ EX void movemutant() {
 EX vector<array<cell*, MAXPLAYER>> shpos;
 EX int cshpos = 0;
 
-EX cell *lastmountpos[MAXPLAYER];
+EX array<cell*, MAXPLAYER> lastmountpos;
 
 EX void clearshadow() {
   shpos.resize(SHSIZE);

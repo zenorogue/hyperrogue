@@ -837,13 +837,8 @@ auto hook =
 #if CAP_COMMANDLINE
   addHook(hooks_args, 100, readArgs)
 #endif
-+ addHook(hooks_clearmemory, 0, []() {
-    track_ready = false;
-    track.clear();
-    rti.clear();
-    rti_id.clear();
-    reachable_goals.clear();
-    for(auto &ch: current_history) ch.clear();
++ addHook(hooks_gamedata, 0, [](gamedata *gd) {
+    gd->ara(track_ready, track, rti, rti_id, reachable_goals, current_history);
     })
 + addHook(hooks_configfile, 100, [] {
     param_f(racing::race_advance, "race_advance");

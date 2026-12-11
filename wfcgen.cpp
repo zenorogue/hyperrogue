@@ -267,7 +267,7 @@ auto wfc_hook =
     });
 #endif
 
-auto cgm = addHook(hooks_clearmemory, 40, [] () { centers.clear(); }) +  addHook(hooks_removecells, 0, [] () { eliminate_if(centers, is_cell_removed); });
+auto cgm = addHook(hooks_gamedata, 40, [] (gamedata *gd) { gd->ara(centers); }) +  addHook(hooks_removecells, 0, [] () { eliminate_if(centers, is_cell_removed); });
 
 EX }
 

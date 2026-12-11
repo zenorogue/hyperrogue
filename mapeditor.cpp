@@ -3491,20 +3491,17 @@ EX namespace mapeditor {
       }
     }
 
-  auto hooks = addHook(hooks_clearmemory, 0, [] () {
+  auto hooks = addHook(hooks_clearmemory, 0, [] {
     if(mapeditor::painttype == ePainttype::copy)
       mapeditor::painttype = ePainttype::monsters, mapeditor::paintwhat = 0,
       mapeditor::paintwhat_str = "clear monster";
-    mapeditor::copysource.at = NULL;
-    mapeditor::undo.clear();
-    if(!cheater) patterns::displaycodes = false;
-    if(!cheater) patterns::whichShape = 0;
-    modelcell.clear();
-    mapeditor::dtshapes.clear();
-    dt_finish();
-    drawcell = nullptr;
-    rulers::current.reset(); rulers::active = false;
-    rulers::ellipse_cache.clear();
+      if(!cheater) patterns::displaycodes = false;
+      if(!cheater) patterns::whichShape = 0;
+    })
+  + addHook(hooks_gamedata, 0, [] (gamedata *gd) {
+    gd->ara(mapeditor::copysource, mapeditor::undo, modelcell, mapeditor::dtshapes);
+    gd->ara(cfree, cfree_at, drawcell);
+    gd->ara(rulers::current, rulers::ellipse_cache, rulers::active);
     }) + 
   addHook(hooks_removecells, 0, [] () {
     modelcell.clear();

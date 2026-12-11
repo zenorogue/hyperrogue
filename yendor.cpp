@@ -709,8 +709,9 @@ EX namespace yendor {
     achievement_victory(false);
     }
   
-  auto hooks = addHook(hooks_clearmemory, 0, [] () {
-    yendor::yii = NOYENDOR; yendor::yi.clear();
+  auto hooks = addHook(hooks_gamedata, 0, [] (gamedata *gd) {
+    gd->ara(yendor::yi);
+    gd->act_reset_on_stop(yendor::yii, NOYENDOR);
     }) + addHook(hooks_removecells, 0, [] () {
     eliminate_if(yendor::yi, [] (yendorinfo& i) {
       for(int j=0; j<YDIST; j++) if(is_cell_removed(i.path[j])) {

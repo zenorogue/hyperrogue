@@ -869,9 +869,7 @@ EX const transmatrix& brm_get(cell *c1, hyperpoint h1, cell *c2, hyperpoint h2) 
   return *result;
   }
 
-int brm_hook = addHook(hooks_clearmemory, 0, []() {
-  brm_structure.clear();
-  });
+int brm_hook = addHook(hooks_gamedata, 0, [] (gamedata* gd) { gd->ara(brm_structure); });
 
 EX bool exhaustive_distance_appropriate() {
   if(euclid && (aperiodic || arcm::in() || arb::in() || quotient)) return true;

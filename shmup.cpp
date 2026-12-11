@@ -249,7 +249,8 @@ bool trackroute(monster *m, shiftmatrix goal, double spd) {
   return true;
   }
 
-EX monster *pc[MAXPLAYER], *mousetarget, *lmousetarget;
+EX array<monster*, MAXPLAYER> pc;
+EX monster *mousetarget, *lmousetarget;
 
 EX int curtime, nextmove, nextdragon;
 
@@ -634,7 +635,7 @@ ld getSwordSize() { return cgi.sword_size; }
 ld getHornsSize() { return cgi.scalefactor * 0.33; }
 
 // used in 3D
-EX transmatrix swordmatrix[MAXPLAYER];
+EX array<transmatrix, MAXPLAYER> swordmatrix;
 
 shiftpoint swordpos(int id, bool rev, double frac) {
   if(WDIM == 3)
@@ -2943,32 +2944,11 @@ EX bool boatAt(cell *c) {
 
 EX hookset<bool(const shiftmatrix&, cell*, shmup::monster*)> hooks_draw;
 
-EX void clearMemory() {
-  while(!traplist.empty()) traplist.pop();
-  curtime = 0;
-  speed_saving = 0;
-  nextmove = 0;
-  nextdragon = 0;
-  visibleAt = 0;
-  for(int i=0; i<MAXPLAYER; i++) pc[i] = NULL;
-  collisions.clear();
-  }
-
 void gamedata(hr::gamedata* gd) { 
   if(true) {
-    gd->act_reset_on_stop(pc[0]); // assuming 1 player!
-    gd->act(nextmove);
-    gd->act(curtime);
-    gd->act(nextdragon);
-    gd->act(visibleAt);
-    gd->act_reset_on_stop(traplist);
-    gd->act_reset_on_stop(firetraplist);
-    gd->act_reset_on_stop(active);
-    gd->act(mousetarget);
-    gd->act(lmousetarget);
-    gd->act_reset_on_stop(nonvirtual);
-    gd->act_reset_on_stop(additional);
-    if(WDIM == 3) gd->act(swordmatrix[0]); // assuming 1 player!
+    gd->ara(pc, nextmove, curtime, nextdragon, visibleAt, traplist, firetraplist, active);
+    gd->ara(mousetarget, lmousetarget, nonvirtual, additional, collisions);
+    if(WDIM == 3) gd->act(swordmatrix);
     }
   }
 
@@ -3003,8 +2983,7 @@ EX void addShmupHelp(string& out) {
     }
   }
 
-auto hooks = addHook(hooks_clearmemory, 0, shmup::clearMemory) +
-  addHook(hooks_gamedata, 0, shmup::gamedata);
+auto hooks = addHook(hooks_gamedata, 0, shmup::gamedata);
 
 EX void switch_shmup() { 
   stop_game();

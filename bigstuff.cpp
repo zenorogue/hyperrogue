@@ -199,7 +199,6 @@ namespace altmap {
 #endif
 
 map<heptagon*, short> altmap::quotient_relspins;
-auto qclear = addHook(hooks_clearmemory, 200, [] { altmap::quotient_relspins.clear(); });
 
 void hrmap::extend_altmap(heptagon *h, int levs, bool link_cdata) {
   if(mhybrid) { PIU ( extend_altmap(h, levs, link_cdata) ); }
@@ -2398,9 +2397,7 @@ EX void pregen() {
   }
 
 auto ccm_bigstuff = addHook(hooks_gamedata, 0, [] (gamedata* gd) {
-  gd->store(euland);
-  gd->store(euland3);
-  gd->store(euland3_hash);
+  gd->ara(euland, euland3, euland3_hash, landscape_lands, altmap::quotient_relspins);
   });
 
 }

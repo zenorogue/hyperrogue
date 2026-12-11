@@ -406,7 +406,7 @@ int enable_fundamental() {
     starter = cwt.at; current_position = Id; last_view = View;
     });
   addHook(hooks_frame, 100, fundamental_marker);
-  addHook(hooks_clearmemory, 100, clear_data);
+  addHook(hooks_gamedata, 100, [] (gamedata* gd) { gd->ara(sd, bucket_color); });
   addHook(hooks_o_key, 80, [] (o_funcs& v) {
     if(sett.funmode) v.push_back(named_dialog("fundamental", showMenu));
     });

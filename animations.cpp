@@ -534,9 +534,7 @@ EX transmatrix spintick(int period, ld phase IS(0)) {
   }
 
 auto animcm = addHook(hooks_gamedata, 0, [] (gamedata* gd) {
-  gd->store(animations);
-  gd->store(flashes);
-  gd->store(fallanims);
+  gd->ara(animations, flashes, fallanims);
   });
 
 }

@@ -1707,10 +1707,8 @@ EX namespace hybrid {
     }
   
   auto clear_samples = addHook(hooks_clearmemory, 40, [] () {
-    for(auto& c: cgis) for(auto& v: c.second.walloffsets)
-      v.second = nullptr;
-    altmap_heights.clear();
-    });
+    for(auto& c: cgis) for(auto& v: c.second.walloffsets) v.second = nullptr;
+    }) + addHook(hooks_gamedata, 100, [] (gamedata *gd) { gd->ara(altmap_heights); });
   
   EX vector<pair<int, cell*>> gen_sample_list() {
     if(geometry == gOctTet3) {

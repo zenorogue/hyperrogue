@@ -1588,7 +1588,7 @@ EX namespace ccolor {
     });
 
   EX map<cell*, pair<int, ld>> percentages;
-  auto pct_hook = addHook(hooks_clearmemory, 40, [] { percentages = {}; });
+  auto pct_hook = addHook(hooks_gamedata, 0, [] (gamedata *gd) { gd->ara(percentages); });
 
   EX data plain = data("single color", always_available, CCO {
     if(!percentages.count(c)) {
