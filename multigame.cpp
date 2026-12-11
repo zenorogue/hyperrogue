@@ -101,9 +101,6 @@ struct gamedata {
   /* act_reset_on_stop on all arguments */
   template<class C1, class... CS> void ara(C1& c1, CS&... cs) { act_reset_on_stop(c1); ara(cs...); }
   inline void ara() {}
-
-  /** old name, for backward compatibility */
-  template<class T> void store(T& x) { act(x); }
   };
 #endif
 
