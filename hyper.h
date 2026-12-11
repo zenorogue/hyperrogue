@@ -868,7 +868,7 @@ extern vector<cell*> dcal;
 template<class T, class U> void eliminate_if(vector<T>& data, U pred) {
   for(int i=0; i<isize(data); i++)
     if(pred(data[i]))
-      data[i] = data.back(), data.pop_back(), i--;
+      data[i] = std::move(data.back()), data.pop_back(), i--;
   }
 
 template<class T> constexpr array<T, 4> make_array(T a, T b, T c, T d) { return array<T,4>{a,b,c,d}; }
