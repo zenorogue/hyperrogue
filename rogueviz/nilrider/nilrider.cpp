@@ -172,13 +172,8 @@ bool turn(int delta) {
       #endif
       bool b = curlev->current.tick(curlev);
       running = b;
-      if(!b) {
-        curlev->history.pop_back();
-        fail = true;
-        break;
-        }
       #if RVCOL
-      if(b) {
+      if(true) {
         goals = curlev->current.goals &~goals;
         int gid = 0;
         for(auto& g: curlev->goals) {
@@ -193,6 +188,11 @@ bool turn(int delta) {
           }
         }
       #endif
+      if(!b) {
+        curlev->history.pop_back();
+        fail = true;
+        break;
+        }
       }
 
     if(t != curlev->current.collected_triangles)
