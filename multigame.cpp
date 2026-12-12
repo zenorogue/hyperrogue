@@ -19,8 +19,10 @@ struct heterogeneous_vector : vector<char> {
     }
   heterogeneous_vector &operator=(const heterogeneous_vector &) = delete;
   heterogeneous_vector &operator=(heterogeneous_vector &&other) {
-    vector<char>::operator=(std::move(other));
-    other.clear();
+    if(this != &other) {
+      vector<char>::operator=(std::move(other));
+      other.clear();
+      }
     return *this;
     }
   ~heterogeneous_vector() {
