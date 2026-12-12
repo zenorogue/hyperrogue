@@ -181,7 +181,7 @@ void esave(string fname) {
   current->save(f);
   }
 
-void store_gamedata(struct hr::gamedata* gd) { gd->store(current); }
+void store_gamedata(struct hr::gamedata* gd) { gd->act(current); }
 
 string embedding::get_space() {
   shstream ss;
