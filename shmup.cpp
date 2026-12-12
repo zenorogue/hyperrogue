@@ -683,7 +683,12 @@ EX void activateArrow(cell *c) {
     traplist.emplace(ticks + 500, c);
   }
 
-monster arrowtrap_fakeparent, dragon_fakeparent;
+/** these exist only to function as 'parents' and do not listen to dim changes */
+struct fakemonster : monster {
+  fakemonster() { dont_listen(); }
+  };
+
+fakemonster arrowtrap_fakeparent, dragon_fakeparent;
 
 void doTraps() {
   while(true) { 

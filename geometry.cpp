@@ -1123,7 +1123,7 @@ struct dim_listener {
   dim_listener &operator=(dim_listener &&) {
     return *this;
     }
-  virtual ~dim_listener() {
+  void dont_listen() {
     if(next) {
       if(next->prev != &next)
         printf("WARNING: inconsistency detected in dl_list: next->prev was %p but &next was %p\n", (void *)next->prev, (void *)&next);
@@ -1132,6 +1132,10 @@ struct dim_listener {
     if(*prev != this)
       printf("WARNING: inconsistency detected in dl_list: *prev was %p but this was %p\n", (void *)*prev, (void *)this);
     *prev = next;
+    next = this; prev = &next;
+    }
+  virtual ~dim_listener() {
+    dont_listen();
     }
   virtual void on_dim_change() {}
   };
