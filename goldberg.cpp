@@ -600,18 +600,23 @@ EX namespace gp {
   hyperpoint atz(const transmatrix& T, const transmatrix& corners, loc at, int cornerid = 6, ld cf = 3) {
 
     auto corner = corners * (loctoh_ort(at) + (corner_coords[cornerid] / cf));
-    int sp = rotate_to_correct(corner);
 
-    if(gp_style && corner[0] < -1e-6) {
-      auto ac = corner; ac[1] = 1 - corner[1]; ac[2] = 1 - corner[2]; ac[0] = -ac[0];
-      hyperpoint ctr = normalize(cornmul(T, hyperpoint(0, 0.5, 0.5, 0)));
-      int sp2 = rotate_to_correct(ac);
-      return spin(TAU*sp/S7) *
-        rgpushxto0(ctr) * rgpushxto0(ctr) * spin(M_PI + TAU*sp2/S7) *
-        normalize(cornmul(T, ac));
+    transmatrix S = Id;
+    int iterations = 0;
+
+    again:
+    int sp = rotate_to_correct(corner);
+    S = S * spin(TAU * sp/S7);
+
+    if(gp_style && corner[0] < -1e-6 && iterations < 1000) {
+      corner[1] = 1 - corner[1]; corner[2] = 1 - corner[2]; corner[0] = -corner[0];
+      hyperpoint ctr = normalize(mid(get_column(T, 1), get_column(T, 2)));
+      S = S * rgpushxto0(ctr) * rgpushxto0(ctr) * spin180();
+      iterations++;
+      goto again;
       }
 
-    return normalize(spin(TAU*sp/S7) * cornmul(T, corner));
+    return S * normalize(cornmul(T, corner));
     }
 
   EX transmatrix dir_matrix(int i) {
