@@ -258,6 +258,9 @@ bool texture_data::readtexture(string tn) {
 
 #elif CAP_PNG
   
+  vector<png_bytep> row_pointers;
+  vector<color_t> origpixels;
+
   FILE *f = fopen(tn.c_str(), "rb");
   if(!f) { perror("fopen"); printf("failed to open file %s\n", tn.c_str()); return false; }
   png_structp png = png_create_read_struct(PNG_LIBPNG_VER_STRING, NULL, NULL, NULL);
@@ -302,9 +305,9 @@ bool texture_data::readtexture(string tn) {
   png_read_update_info(png, info);
 
   // read png
-  vector<png_bytep> row_pointers(ty);
+  row_pointers.resize(ty);
 
-  vector<color_t> origpixels(ty * tx);
+  origpixels.resize(ty * tx);
 
   for(int y = 0; y < ty; y++) 
     row_pointers[y] = (png_bytep) & origpixels[y * tx];
