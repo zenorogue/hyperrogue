@@ -10,6 +10,24 @@ namespace hr {
 
 #if HDR
 
+/** vector for things of arbitrary types constructed inside with placement new */
+struct heterogeneous_vector : vector<char> {
+  heterogeneous_vector() = default;
+  heterogeneous_vector(const heterogeneous_vector &) = delete;
+  heterogeneous_vector(heterogeneous_vector &&other) : vector<char>(std::move(other)) {
+    other.clear();
+    }
+  heterogeneous_vector &operator=(const heterogeneous_vector &) = delete;
+  heterogeneous_vector &operator=(heterogeneous_vector &&other) {
+    vector<char>::operator=(std::move(other));
+    other.clear();
+    return *this;
+    }
+  ~heterogeneous_vector() {
+    if(!empty())
+      printf("WARNING: destructing a non-empty heterogeneous_vector. This will leak a lot of memory!\n");
+    }
+  };
 
 /** gamedata structure, for recording the game data in memory temporarily -- the main functions are record_and_stop, switch_out and switch_to */
 struct gamedata {
@@ -28,7 +46,7 @@ struct gamedata {
   bool active;
 
   /** other properties are recorded here */
-  vector<char> record;
+  heterogeneous_vector record;
   int index;
 
   bool storing() { return among(mode, gdmode::record_and_stop, gdmode::switch_out); }
@@ -170,10 +188,15 @@ void gamedata::all() {
     var = variation;
     specland = specialland;
     active = game_active;
-    record.clear();
+    if(!record.empty()) {
+      printf("WARNING: storing into a gamedata that was already stored and not restored. This will leak a lot of memory!\n");
+      record.clear();
+      }
     swap(maps, allmaps);
     }
   if(unstoring()) {
+    if(record.empty())
+      throw hr_exception("unstoring gamedata with empty record");
     geometry = geo;
     variation = var;
     specialland = specland;
@@ -183,6 +206,8 @@ void gamedata::all() {
   gamedata_all(*this);
   if(stopping() || storing())
     game_active = false;
+  if(unstoring())
+    record.clear();
   }
 
 EX hookset<void(gamedata*)> hooks_gamedata, hooks_gamedata_geo;
