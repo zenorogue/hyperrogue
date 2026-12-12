@@ -130,6 +130,11 @@ auto hypcity_ah = arg::add3("-hypcity", enable)
             [=] (presmode mode) {
               if(mode == pmStart && dim == 2 && !vid.always3) {
                 geom3::switch_fpp();
+                on_cleanup_or_next([dim] {
+                  if(dim == 2 && vid.always3) {
+                    geom3::switch_fpp();
+                    }
+                  });
                 }
               setWhiteCanvas(mode, [setter, dim] {
                 slide_backup(canvas_default_wall, waInvisibleFloor);
