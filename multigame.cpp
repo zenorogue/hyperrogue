@@ -421,7 +421,7 @@ EX namespace dual {
   EX void disable() {
     if(!dual::state) return;
     dynamicval<int> d(disabling, 1);
-    stop_game();
+    split(stop_game);
     state = 0;
     }
   
