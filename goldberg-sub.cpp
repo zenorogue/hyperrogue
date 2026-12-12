@@ -47,7 +47,7 @@ pair<ld, ld> compute_all_areas(bool recolor) {
   return {maxa/mina, maxa1/mina1};
   }
 
-constexpr int qval = 8;
+constexpr int qval = 7;
 
 array<ld, qval> vals;
 
@@ -90,7 +90,7 @@ bool cornmul(const transmatrix& corners, const hyperpoint& c, hyperpoint& h) {
   hyperpoint u;
   u[0] = c[0] * (vals[5] + vals[0] * (c[2] + c[1]) + vals[1] * c[1] * c[2]);
   u[1] = c[1] * (vals[6] + vals[2] * c[2] + vals[3] * c[0] + vals[4] * c[0] * c[2]);
-  u[2] = c[2] * (vals[7] + vals[2] * c[1] + vals[3] * c[0] + vals[4] * c[0] * c[1]);
+  u[2] = c[2] * (vals[6] + vals[2] * c[1] + vals[3] * c[0] + vals[4] * c[0] * c[1]);
   u[3] = 0;
 
   h = corners * u;
@@ -165,7 +165,7 @@ ld zerofun(const transmatrix& T) { return 0; }
 void init_cornmul(const transmatrix& T) {
 
   for(auto& v: vals) v = 0;
-  if(qval == 8) vals[5] = vals[6] = vals[7] = 1;
+  if(qval == 7) vals[5] = vals[6] = 1;
   else vals[0] = vals[1] = vals[2] = 1;
 
   auto chk = zerofun;
