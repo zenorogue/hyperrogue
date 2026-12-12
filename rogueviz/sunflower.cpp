@@ -330,6 +330,7 @@ auto hook = 0
       "Press o to change the density.",
    
   [] (presmode mode) {
+    rogueviz::pres::slide_goshow(mode);
     slide_url(mode, 'y', "YouTube link", "https://www.youtube.com/watch?v=bKzibaNqEog");
     slide_url(mode, 't', "Twitter link", "https://twitter.com/ZenoRogue/status/1247900522905886723");
     setPlainCanvas(mode);

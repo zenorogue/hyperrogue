@@ -279,6 +279,10 @@ function<void(presmode)> roguevizslide_action(char c, const T& t, const U& act) 
   inline ld angle = 0;
   inline int dir = -1;
   hyperpoint p2(ld x, ld y);
+
+  void slide_goahead(presmode mode);
+  void slide_goshow(presmode mode);
+  void slide_goplay(presmode mode);
 #endif
   }
 

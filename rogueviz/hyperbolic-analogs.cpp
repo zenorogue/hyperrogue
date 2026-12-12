@@ -434,6 +434,7 @@ auto msc = arg::add3("-analogs", enable)
         "Press '5' to enable cycling between different projections, or 'o' for more options."
         ,
         [] (presmode mode) {
+          rogueviz::pres::slide_goshow(mode);
           slide_url(mode, 'y', "YouTube link (with description)", "https://youtu.be/H7NKhKTjHVE");
           slide_url(mode, 'm', "HyperRogue page about projections", "http://www.roguetemple.com/z/hyper/models.php");
           setWhiteCanvas(mode);

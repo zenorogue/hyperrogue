@@ -559,12 +559,17 @@ slide *gen_rvtour_data() {
   return &rvslides_data[0];
   }
 
+void slide_goahead(presmode mode) { slide_action(mode, 'r', "go ahead", [] { next_slide(); }); }
+void slide_goshow(presmode mode) { slide_action(mode, 's', "show", [] { popScreen(); }); }
+void slide_goplay(presmode mode) { slide_action(mode, 'p', "play", [] { popScreen(); }); }
+
 slide *gen_rvtour_mixed() {
 
   rvslides_mixed.emplace_back(slide{
     "RogueViz", 999, LEGAL::ANY,
     "This presentation is mostly composed from various unsorted demos, mostly posted on Twitter and YouTube. Press Enter to continue, ESC to look at other functions of this presentation.",
     [] (presmode mode) {
+      slide_goahead(mode);
       slide_url(mode, 'y', "YouTube link", "https://www.youtube.com/user/ZenoTheRogue");
       slide_url(mode, 't', "Twitter link", "https://twitter.com/zenorogue/");
       }

@@ -322,6 +322,7 @@ auto xhook =
      
     [] (presmode mode) {
       setPlainCanvas(mode);
+      rogueviz::pres::slide_goshow(mode);
       slide_url(mode, 'u', "open the URL", "http://www.roguetemple.com/z/sims/snub/");
       slide_backup(rug::model_distance);
       slide_backup(vid.rug_config.model);

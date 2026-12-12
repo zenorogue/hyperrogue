@@ -238,6 +238,7 @@ auto hooks =
           ,
           [m] (presmode mode) {
             setWhiteCanvas(mode);
+            rogueviz::pres::slide_goshow(mode);
             slide_url(mode, 't', "Twitter link", "https://twitter.com/ZenoRogue/status/1166723332840001536");
             slide_url(mode, 's', "stretched Twitter link", "https://twitter.com/ZenoRogue/status/1258035231996682244");
             if(mode == pmStart) {

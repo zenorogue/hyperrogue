@@ -120,6 +120,7 @@ auto hypcity_ah = arg::add3("-hypcity", enable)
           "Remember to try different projections (press '1')!"
           ,
           [] (presmode mode) {
+          rogueviz::pres::slide_goahead(mode);
           slide_url(mode, 'm', "original model by Emile Johansson", "https://sketchfab.com/3d-models/night-city-p2-82637933a7cb4fafadb0e2a79415c438");
           slide_url(mode, 't', "original Tweets by Nico Belmonte", "https://twitter.com/philogb/status/1375147728389476356");
           }});

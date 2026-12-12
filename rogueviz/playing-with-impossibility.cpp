@@ -801,6 +801,7 @@ slide dmv_slides[] = {
     "This is a 3D model of Ascending and Descending by Lucian B. It is based on an optical illusion."
     ,
     [] (presmode mode) {
+      slide_goshow(mode);
       slide_url(mode, 'm', "link to the original model", "https://3dwarehouse.sketchup.com/model/3e6df6c24a95f583cefabc2ae69d584c/MC-Escher-Ascending-and-Descending");
       ply_slide(mode, gCubeTiling, mdPerspective, false);
       if(!ply::staircase.available()) return;
@@ -1157,6 +1158,7 @@ slide dmv_slides[] = {
         pic_exists = file_exists("rogueviz/nil/emty-ring.png");
         video_exists = file_exists("rogueviz/nil/emty-ring.mp4");
         }
+      slide_goahead(mode);
       slide_url(mode, 'i', "Instagram link", "https://www.instagram.com/emty01/reel/CNZ6nn0n0_n");
       empty_screen(mode);
       if(video_exists)
@@ -1204,6 +1206,7 @@ slide dmv_slides[] = {
     "We have used the trick mentioned before to move into the Nil space. Here are the results."
     ,
     [] (presmode mode) {
+      slide_goplay(mode);
       slide_url(mode, 'y', "YouTube link", "https://www.youtube.com/watch?v=DurXAhFrmkE");
       ply_slide(mode, gNil, mdGeodesic, true);
       }
@@ -1239,6 +1242,7 @@ slide dmv_slides[] = {
     "A perpetuum mobile in Nil as the final slide. That's all for today!"
     ,
     [] (presmode mode) {
+      slide_action(mode, 's', "show", [] { popScreen(); });
       slide_url(mode, 'y', "YouTube link", "https://www.youtube.com/watch?v=mxvUAcgN3go");
       slide_url(mode, 'n', "Nil Rider", "https://zenorogue.itch.io/nil-rider");
       setWhiteCanvas(mode, [] { set_geometry(gNil); });

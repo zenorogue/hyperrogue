@@ -330,6 +330,7 @@ auto hchook = addHook(hooks_drawcell, 100, draw_snow)
     "You can use mouse to look in different directions. Press 5 to turn the automatic movement on or off. Press 'o' to change density and shape."
     ,
     [] (tour::presmode mode) {
+      rogueviz::pres::slide_goahead(mode);
       slide_url(mode, 'y', "YouTube link", "https://www.youtube.com/watch?v=leuleS9SpiA");
       slide_url(mode, 't', "Twitter link", "https://twitter.com/ZenoRogue/status/1245367263936512001");
       }

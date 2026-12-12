@@ -571,6 +571,7 @@ auto hook = addHook(hooks_args, 100, readArgs)
      
     [] (presmode mode) {
       slidecommand = "Banach-Tarski switch";
+      rogueviz::pres::slide_goshow(mode);
       slide_url(mode, 't', "Twitter link", "https://twitter.com/ZenoRogue/status/1001127253747658752");
 
       if(mode == 3) {
