@@ -1115,6 +1115,14 @@ struct dim_listener {
     dl_list = this;
     prev = &dl_list;
     }
+  dim_listener(const dim_listener &) : dim_listener() {}
+  dim_listener(dim_listener &&) : dim_listener() {}
+  dim_listener &operator=(const dim_listener &) {
+    return *this;
+    }
+  dim_listener &operator=(dim_listener &&) {
+    return *this;
+    }
   virtual ~dim_listener() {
     if(next) next->prev = prev;
     *prev = next;
