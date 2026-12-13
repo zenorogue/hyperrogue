@@ -2212,7 +2212,7 @@ void celldrawer::draw_cellstat() {
 
   if(debug_cellnames && pointer_indices.count(c)) {
     shstream ss; print(ss, c);
-    queuestr(V, mapfontscale / 200, ss.s, 0xFFFFFFFF);    
+    queuestr(V, mapfontscale / 200, ss.s, cellname_color);
     queuepoly(V * ddspin(c, 0), cgi.shAsymmetric, darkena(0x000000, 0, 0xC0));
     if(c->bardir < c->type)
       queuepoly(V * ddspin(c, c->bardir), cgi.shAsymmetric, darkena(0xC00000, 0, 0xC0));

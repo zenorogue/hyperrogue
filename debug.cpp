@@ -12,6 +12,7 @@ EX int steplimit = 0;
 EX int cstep;
 EX bool buggyGeneration = false;
 EX bool debug_cellnames = false;
+EX color_t cellname_color = 0xFFFFFFFF;
 
 EX vector<cell*> buggycells;
 
@@ -889,6 +890,10 @@ int read_cheat_args() {
     }
   else if(argis("-cellnames")) {
     cheat(); debug_cellnames = true;
+    }
+  else if(argis("-cellnames-color")) {
+    cheat(); debug_cellnames = true;
+    shift(); cellname_color = argcolor(32);
     }
   else if(argis("-fixx")) {
     PHASE(1);
