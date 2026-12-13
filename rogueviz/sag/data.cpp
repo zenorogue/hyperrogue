@@ -253,6 +253,8 @@ void read_weighted(const char *fname) {
   fhstream f(fname, "rt");
   if(!f.f) return file_error(fname);
 
+  set<pair<int, int>> edgesets;
+
   while(!feof(f.f)) {
     string l1, l2;
     while(true) {
@@ -271,7 +273,16 @@ void read_weighted(const char *fname) {
       }
     ld wei;
     if(!scan(f, wei)) continue;
-    addedge(getid(l1), getid(l2), wei, ensure_sag_edge());
+    int i = getid(l1), j = getid(l2);
+    addedge(i, j, wei, ensure_sag_edge());
+
+    if(edgesets.count({i, j}) == 0) {
+      edgesets.emplace(i, j);
+      using rogueviz::embeddings::directed_edges;
+      sizeto(directed_edges, i);
+      sizeto(directed_edges, j);
+      directed_edges[i].push_back(j);
+      }
     }
 
   after:
