@@ -1185,7 +1185,7 @@ template<class T, class U> void rv_hook(hookset<T>& m, int prio, U&& hook) {
   }
 #endif
 
-int ah_cleanup = addHook(hooks_clearmemory, 500, [] { do_cleanup(); });
+int ah_cleanup = addHook(hooks_clearmemory, 490, [] { do_cleanup(); });
 
 #endif
 
