@@ -538,6 +538,7 @@ void default_view_for_puzzle(const puzzle& p) {
   if(lev == "mobiusband")
     View = MirrorX * View;
   if(hyperbolic) rogueviz::rv_change(pconf.scale, 0.95);
+  else rogueviz::rv_change(pconf.scale, .6);
   }
 
 void fifteen_play() {
@@ -579,6 +580,8 @@ void fifteen_menu() {
     dialog::addBigItem(p.name, key++);
     dialog::add_action([&p] {
       popScreenAll();
+      stop_game();
+      rogueviz::rv_change(euc::eu_input, euc::eu_input);
       mapstream::loadMap(p.full_filename());
       fullcenter();
       default_view_for_puzzle(p);
@@ -668,6 +671,7 @@ auto fifteen_hook =
               setWhiteCanvas(mode);
               if(mode == pmStart) {
                 slide_backup(canvas_default_wall);
+                slide_backup(euc::eu_input);
                 slide_backup(mapeditor::drawplayer, mapeditor::drawplayer);
                 slide_backup(vid.wallmode, 2);
                 slide_backup(pconf.scale, .6);
