@@ -222,24 +222,17 @@ void default_settings() {
   }
 
 void gamedata_store(struct hr::gamedata* gd) {
-  gd->store(history);
-  gd->store(ci_at);
-  gd->store(rocks);
-  gd->store(main_rock);
-  gd->store(ship_pt);
-  gd->store(view_pt);
-  gd->store(invincibility_pt);
-  gd->store(current);
-  gd->store(current_ship);
-  gd->store(vctr);
-  gd->store(new_vctr);
-  gd->store(vctr_ship);
-  gd->store(vctrV);
-  gd->store(new_vctrV);
-  gd->store(vctrV_ship);
-  gd->store(ang);
-  gd->store(paused);
-  gd->store(pdata);
+  gd->ara(history, rocks, main_rock);
+  gd->act_reset_on_stop_noncopy(ci_at);
+  gd->ara(ship_pt, view_pt, invincibility_pt);
+  gd->act(current);
+  gd->act(current_ship);
+  gd->ara(vctr, new_vctr, vctr_ship);
+  gd->act(vctrV);
+  gd->act(new_vctrV);
+  gd->act(vctrV_ship);
+  gd->ara(ang, paused);
+  gd->act(pdata);
   }
 
 void set_config() {
