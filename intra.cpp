@@ -452,9 +452,9 @@ EX void become() {
     currentmap->wall_offset(c);
   for(cell *c: ac) c->item = itNone;
   data.emplace_back();
-  record_and_stop(data.back().gd);
   generate_sample_list_for_current();
   sightranges[geometry] = 10;
+  record_and_stop(data.back().gd);
   }
 
 /** after called become() on some spaces, actually start intra */
