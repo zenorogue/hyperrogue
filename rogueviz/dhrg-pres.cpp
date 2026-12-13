@@ -61,6 +61,7 @@ void launch_sea() {
   read_edgelist("rogueviz/dhrg-data/sea-ppl-links.txt");
   read_polar("rogueviz/dhrg-data/sea-ppl-coordinates.txt");
   dhrg_embedding = current;
+  dhrg::dhrg_init();
   dhrg::graph_from_rv();
   resetview();
   }
