@@ -13,8 +13,8 @@
 #define _HYPER_H_
 
 // version numbers
-#define VER "13.1p"
-#define VERNUM_HEX 0xAA30
+#define VER "13.1q"
+#define VERNUM_HEX 0xAA31
 
 #include "sysconfig.h"
 

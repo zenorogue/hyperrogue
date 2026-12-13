@@ -5746,3 +5746,53 @@ Bug fixes:
 - Orb of the Fish is not useless in Cursed Canyon (thanks to Jeroen Demeyer)
 - Free Fall treasure generation now depends on correct kills (thanks to Jeroen Demeyer)
 - other minor fixes/new options
+
+2026-12-13 13:04 Update 13.1q:
+Orb interactions:
+- Orb of Gravity no longer lets you see nearby items under water
+- Orb of Gravity no longer lets you pick up Fish/Aether from underwater
+- jumping orbs no longer allow you to land on Fish/Aether underwater (unless you see it)
+- Orb of Gravity anti-gravity mode no longer restricts your own Orb of Teleport / jumping orbs
+- fixed the incorrect Intensity/Time orb interation, as reported by jdemeyer
+- fixed Orb of Nature preventing Aether/Gravity from crossing larger chasms
+- Orbs that grant magic vision shouldn't drain with Orb of Time outside of line-of-sight mode
+
+Graphics:
+- face/eye visibility options
+- tiles under stranded boats now look like shallow water where appropriate
+- Bull Dash floor is now recolorable
+- correct Slime Beast death particle color when mirrored
+- fat pipes in gridlines now also works in embedded 2D geometries
+
+Other main-game-related bugfixes:
+- rock snakes no longer are generated too close to start, and worms and krakens are now removed when generated on PC
+- fix Freefall treasure generation (thanks to jdemeyer)
+
+Alternate modes:
+- line-of-sight style is now displayed in hud
+- in the line-of-sight mode, adjacent land does not block vision while underwater
+- fixed some asymmetry issues with Goldberg tilings based on {4,x} 
+- fixed some cases where land structures was considered unavailable even if implemented
+- increased roserange for low-gamerange geometries
+- changed the hive density in non-standard geometries
+- "unlock all" works for the Holy Grail
+- fixed the graphics in mixed infinite-order tilings
+- fixed heat transfer speed and hedgehog availability in some geometries
+- fixed a bug while computing minefield adjacent tiles in some quotient geometries
+- fixed some crashes in S2xE
+- make teleporting count as a turn in minesweeper, so the turn count isn't always 0
+- fixed a bug with rendering rotation spaces
+- fixed a bug with with rendering becoming confused by attempting to display many different geometries
+
+Other:
+- fixed some uninitialized values that could cause scenes or font to render incorrectly
+
+RogueViz:
+- fixed crashes/non-clean behavior in some demos
+- in dual gueometry puzzles, fixed a crash when winning a random puzzle
+- in NilRider, fixed the replay button and the LONGTRACKSTOP achievement
+- in Seuphorica, fixed the dicard bag cleanup, and words sometimes being counted incorrectly in non-directed geometries with gigantic tiles
+  (also the Hyperbolic Board II mode is fixed as a result of asymmetry fix)
+- fixed scaling of fifteen
+
+Thanks to josephcsible for reporting/fixing many issues mentioned (as well as other architectural improvements which were not mentioned).
