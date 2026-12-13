@@ -121,7 +121,7 @@ void empty_screen(presmode mode, color_t col) {
 void slide_error(presmode mode, string s) {
   empty_screen(mode, 0x400000);
   add_stat(mode, [s] {
-    cmode = sm::VR_MENU | sm::NOSCR;
+    cmode = sm::VR_MENU | sm::NOSCR | sm::DOTOUR;
     gamescreen();
     dialog::init();
     dialog::addTitle(s, 0xFF0000, 150);
