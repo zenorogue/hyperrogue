@@ -757,10 +757,17 @@ EX void checkTide(cell *c) {
 EX bool makeNoMonster(cell *c) {
   changes.ccell(c);
   if(isAnyIvy(c->monst)) killMonster(c, moPlayer, 0);
+  else if(among(c->monst, moWorm, moTentacle) && c->mondir == NODIR) c->monst = moNone;
   else if(is_paired(c->monst)) {
     changes.ccell(c->move(c->mondir));
     if(is_paired(c->move(c->mondir)->monst))
       c->move(c->mondir)->monst = moNone;
+    }
+  else if(c->monst == moKrakenH) {
+    kraken::kill(c, moPlayer);
+    }
+  else if(c->monst == moKrakenT) {
+    forCellEx(c1, c) if(c1->monst == moKrakenH) kraken::kill(c1, moPlayer);
     }
   else if(isWorm(c->monst)) {
     if(!items[itOrbDomination]) return false;
