@@ -2130,6 +2130,10 @@ EX namespace reg3 {
 
       DEBBI(debug_map_create, ("generating hrmap_h3_rule"));
 
+      dynamicval<bool> uqf(fieldpattern::use_quotient_fp);
+      dynamicval<bool> urf(fieldpattern::use_rule_fp);
+      dynamicval<bool> umq(reg3::minimize_quotient_maps);
+
       load_ruleset_new(get_rule_filename(false));
       quotient_map = gen_quotient_map(minimize_quotient_maps, fp);
       find_mappings();
@@ -2313,6 +2317,10 @@ EX namespace reg3 {
     hrmap_h3_subrule() {
 
       DEBBI(debug_map_create, ("loading a subrule ruleset"));
+
+      dynamicval<bool> uqf(fieldpattern::use_quotient_fp);
+      dynamicval<bool> urf(fieldpattern::use_rule_fp);
+      dynamicval<bool> umq(reg3::minimize_quotient_maps);
 
       load_ruleset_new(get_rule_filename(true));
       quotient_map = gen_quotient_map(minimize_quotient_maps, fp);
