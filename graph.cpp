@@ -1759,7 +1759,11 @@ EX void gamescreen() {
     return;
     }
 
-  if(just_refreshing == 1) return;
+  if(just_refreshing == 1) {
+    check_cgi();
+    cgi.require_basics();
+    return;
+    }
 
   if(subscreens::split([=] () {
     calcparam();
