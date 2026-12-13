@@ -63,7 +63,9 @@ bool bottom = 1;
 
 basic_textureinfo roomtinf;
 
-hpcshape roomshape;
+struct platformer_data : gi_extension {
+  hpcshape roomshape;
+  };
 
 constexpr auto yctr = (t_margin_at + b_margin_at) / 2.;  
 constexpr auto xctr = (l_margin_at + r_margin_at) / 2.;  
@@ -111,8 +113,9 @@ pair<ld, ld> from_hyper(hyperpoint h) {
   return {x, y};
   }
 
-void prepare_tinf() {
-  cgi.bshape(roomshape, PPR::WALL);
+void prepare_tinf(platformer_data *pd) {
+  cgi.bshape(pd->roomshape, PPR::WALL);
+  roomtinf.tvertices.clear();
   
   auto add_vertex = [&] (double bx, double by) {
     roomtinf.tvertices.push_back(glhr::makevertex(bx / screen_x, (by + (screen_x-screen_y)/2.) / screen_x, 0));
@@ -133,7 +136,7 @@ void prepare_tinf() {
   cgi.last->texture_offset = 0;
   cgi.finishshape();
   cgi.extra_vertices();
-  println(hlog, "room generated at ", roomshape.s, " to ", roomshape.e, " tvertices = ", isize(roomtinf.tvertices));
+  println(hlog, "room generated at ", pd->roomshape.s, " to ", pd->roomshape.e, " tvertices = ", isize(roomtinf.tvertices));
   }
 
 bool is_right(struct room *r);
@@ -540,13 +543,19 @@ bool draw_room_on_map(cell *c, const shiftmatrix& V) {
   if(!r.room_texture) render_room(&r);
   if(!r.room_texture) return false;
 
+  auto& pd = (unique_ptr<platformer_data>&) cgi.ext["platformer_data"];
+  if(!pd) {
+    pd = std::make_unique<platformer_data>();
+    prepare_tinf(pd.get());
+    }
+
   auto& p = queuea<dqi_poly_tex> (PPR::WALL);
   p.V = V;
-  p.offset = roomshape.s;
-  p.cnt = roomshape.e - roomshape.s;
+  p.offset = pd->roomshape.s;
+  p.cnt = pd->roomshape.e - pd->roomshape.s;
   p.color = 0xFFFFFFFF;
   p.tab = &cgi.ourshape;
-  p.flags = roomshape.flags;
+  p.flags = pd->roomshape.flags;
   p.tinf = &roomtinf;
   p.offset_texture = 0;
   p.texture_id = r.room_texture->textureid;
@@ -768,8 +777,6 @@ void enable() {
 
   current_room = get_room_at(cwt.at);
   
-  prepare_tinf();
-  
   add_platf_hooks();
   }
 
@@ -859,7 +866,6 @@ auto chk = arg::add3("-platformer", enable)
       set_sval();
 
       cgi.prepare_shapes();
-      prepare_tinf();
       }
     });
 
