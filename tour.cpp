@@ -628,6 +628,7 @@ EX void start() {
   pconf.alpha = 1;
   pmodel = mdDisk;
   if(!tour::on) {
+    ss::wts = nullptr;
     initialize_slides();
     }
   restart_game(rg::tour);
