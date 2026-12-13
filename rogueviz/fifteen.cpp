@@ -667,6 +667,7 @@ auto fifteen_hook =
                 }
               setWhiteCanvas(mode);
               if(mode == pmStart) {
+                slide_backup(canvas_default_wall);
                 slide_backup(mapeditor::drawplayer, mapeditor::drawplayer);
                 slide_backup(vid.wallmode, 2);
                 slide_backup(pconf.scale, .6);
