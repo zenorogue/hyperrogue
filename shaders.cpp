@@ -53,7 +53,7 @@ constexpr int AIR_BINDING = 4;
 
 EX map<string, shared_ptr<glhr::GLprogram>> compiled_programs;
 
-EX map<unsigned, shared_ptr<glhr::GLprogram>> matched_programs;
+EX map<flagtype, shared_ptr<glhr::GLprogram>> matched_programs;
 
 glhr::glmatrix model_orientation_gl() {
   glhr::glmatrix s = glhr::id;
@@ -631,7 +631,7 @@ shared_ptr<glhr::GLprogram> write_shader(flagtype shader_flags) {
 
 void display_data::set_projection(int ed, ld shift) {
   flagtype shader_flags = current_display->next_shader_flags;
-  unsigned id;
+  flagtype id;
   id = cgclass;
   if(stretch::in()) id = 15;
   id <<= 1; if(GDIM == 3) id |= 1;
