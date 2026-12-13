@@ -1692,7 +1692,7 @@ EX namespace hybrid {
           he = 0;
           }
         else {
-          hyperpoint hm = mid(h1, h2);
+          hm = mid(h1, h2);
           he = hdist(hm, h2)/2;
           if(next) he = -he;
           }
