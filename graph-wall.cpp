@@ -88,6 +88,8 @@ EX void init_floorcolors() {
   for(int i=0; i<landtypes; i++)
     floorcolors[i] = linf[i].color;
 
+  floorcolors[laBull] = 0xFF00FF;
+
   floorcolors[laDesert] = 0xEDC9AF;
   floorcolors[laKraken] = 0x20A020;
   floorcolors[laDocks] = 0x202020;
