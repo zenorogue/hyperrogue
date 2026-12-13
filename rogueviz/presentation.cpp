@@ -24,14 +24,12 @@ grapher::grapher(ld _minx, ld _miny, ld _maxx, ld _maxy) : minx(_minx), miny(_mi
 
   shiftpoint zero10 = atscreenpos(cd.xcenter - sca * medx + sca, cd.ycenter + sca * medy) * C0;
   shiftpoint zero01 = atscreenpos(cd.xcenter - sca * medx, cd.ycenter + sca * medy - sca) * C0;
-  
+
   T = shiftless(Id);
   T.shift = zero.shift;
-  T.T[LDIM] = zero.h;
-  T.T[0] = zero10.h - zero.h;
-  T.T[1] = zero01.h - zero.h;
-  
-  T.T = transpose(T.T);
+  set_column(T.T, LDIM, zero.h);
+  set_column(T.T, 0, zero10.h - zero.h);
+  set_column(T.T, 1, zero01.h - zero.h);
   }
 
 void grapher::line(hyperpoint h1, hyperpoint h2, color_t col) {
