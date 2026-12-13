@@ -1391,7 +1391,7 @@ EX int pattern_threecolor(cell *c) {
       return sp;
       }
     #endif
-    if(PURE)
+    if(PURE && c->master->fiftyval >= 0 && c->master->fiftyval < 6)
       return codesN[c->master->fiftyval];
     if(ctof(c))
       return 0;
