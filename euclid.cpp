@@ -195,6 +195,10 @@ EX namespace euc {
       #endif
       }
 
+    ~hrmap_euclidean() {
+      clearfrom(getOrigin());
+      }
+
     heptagon *getOrigin() override {
       return get_at(euzero);
       }
