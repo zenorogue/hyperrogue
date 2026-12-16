@@ -255,6 +255,7 @@ EX void teleportToLand(eLand l, bool make_it_safe) {
   clear_euland(firstland);
   safety = make_it_safe; avengers = 0;
   clearMemory();
+  game_active = true;
   initcells();
   initgame();
   firstland = f;
