@@ -5796,3 +5796,7 @@ RogueViz:
 - fixed scaling of fifteen
 
 Thanks to josephcsible for reporting/fixing many issues mentioned (as well as other architectural improvements which were not mentioned).
+
+2026-12-16 16:55 Update 13.1r:
+- fixed Orb of Safety then reset keeping treasure
+- fix memory leak in Euclidean mode
