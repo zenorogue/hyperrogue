@@ -123,9 +123,9 @@ struct hyperpoint : array<ld, MAXMDIM> {
  *  (in dimension up to 4) are also implemented using transmatrix.
  */
 struct transmatrix {
-  ld tab[MAXMDIM][MAXMDIM];
-  hyperpoint& operator [] (int i) { return (hyperpoint&)tab[i][0]; }
-  const hyperpoint& operator [] (int i) const { return (const hyperpoint&)tab[i]; }
+  hyperpoint tab[MAXMDIM];
+  hyperpoint& operator [] (int i) { return tab[i]; }
+  const hyperpoint& operator [] (int i) const { return tab[i]; }
   
   inline friend hyperpoint operator * (const transmatrix& T, const hyperpoint& H) {
     hyperpoint z;

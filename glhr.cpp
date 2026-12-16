@@ -884,7 +884,7 @@ EX void prepare(gldata<textured_vertex> v) {
   current_vertices = &v[0];
   WITHSHADER({
     glVertexAttribPointer(aPosition, SHDIM, GL_FLOAT, GL_FALSE, sizeof(textured_vertex), &v[0].coords);
-    glVertexAttribPointer(aTexture, SHDIM, GL_FLOAT, GL_FALSE, sizeof(textured_vertex), &v[0].texture);
+    glVertexAttribPointer(aTexture, 3, GL_FLOAT, GL_FALSE, sizeof(textured_vertex), &v[0].texture);
     }, {    
     glVertexPointer(SHDIM, GL_FLOAT, sizeof(textured_vertex), &v[0].coords);
     glTexCoordPointer(3, GL_FLOAT, sizeof(textured_vertex), &v[0].texture);
