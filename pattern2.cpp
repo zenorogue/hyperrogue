@@ -1377,7 +1377,7 @@ EX int pattern_threecolor(cell *c) {
     }
   if(S3 >= OINF) return c->master->distance % 3;
   if(S7 == 4 && S3 == 3) {
-    int codesN[6] = {0,1,2,1,2,0};
+    int codesN[8] = {0,1,2,1,2,0,3,3}; /* last two are normally unused, just for safety */
     #if CAP_GP
     if(gp_threecolor() == 2) {
       auto li = gp::get_local_info(c);
@@ -1391,12 +1391,12 @@ EX int pattern_threecolor(cell *c) {
       return sp;
       }
     #endif
-    if(PURE && c->master->fiftyval >= 0 && c->master->fiftyval < 6)
-      return codesN[c->master->fiftyval];
+    if(PURE)
+      return codesN[c->master->fiftyval & 7];
     if(ctof(c))
       return 0;
-    else for(int i=0; i<3; i++) {
-      cell *c2 = c->move(i);
+    else for(int i=0; i<3 && i<c->type; i++) {
+      cell *c2 = c->cmove(i);
       if(c2->master->fiftyval == 0)
         return 1 + (c->c.spin(i)&1);
       if(c2->master->fiftyval == 5)
