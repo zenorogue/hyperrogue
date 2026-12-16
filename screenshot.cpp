@@ -1546,6 +1546,10 @@ EX bool record_animation() {
 
 EX purehookset hooks_after_video;
 
+EX int video_fps = 60;
+
+EX string fformat_extra;
+
 #if CAP_VIDEO
 EX bool record_video(string fname IS(videofile), bool_reaction_t rec IS(record_animation)) {
   
@@ -1561,7 +1565,7 @@ EX bool record_video(string fname IS(videofile), bool_reaction_t rec IS(record_a
     if(dup(tab[0]) != 0) exit(1);
     if(close(tab[1]) != 0) exit(1);
     if(close(tab[0]) != 0) exit(1);
-    string fformat = "ffmpeg -hide_banner -loglevel error -y -f rawvideo -pix_fmt bgra -s " + its(shot::shotx) + "x" + its(shot::shoty) + " -r 60 -i - -pix_fmt yuv420p -codec:v libx264 \"" + fname + "\"";
+    string fformat = "ffmpeg -hide_banner -loglevel error -y -f rawvideo -pix_fmt bgra -s " + its(shot::shotx) + "x" + its(shot::shoty) + " -r " + its(video_fps) + "  -i - -pix_fmt yuv420p -codec:v libx264 \"" + fname + "\"" + fformat_extra;
     ignore(system(fformat.c_str()));
     exit(0);
     }
