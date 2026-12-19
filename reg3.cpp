@@ -2229,6 +2229,7 @@ EX namespace reg3 {
       }
 
     ~hrmap_h3_rule() {
+      if(emerald_map) delete emerald_map;
       if(quotient_map) delete quotient_map;
       clearfrom(origin);
       }
@@ -2454,6 +2455,7 @@ EX namespace reg3 {
       }
 
     ~hrmap_h3_subrule() {
+      if(emerald_map) delete emerald_map;
       if(quotient_map) delete quotient_map;
       clearfrom(origin);
       }
