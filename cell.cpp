@@ -1240,8 +1240,13 @@ cdata *getHeptagonCdata(heptagon *h) {
 
 cdata *getEuclidCdata(gp::loc h) {
 
+  // we cannot assume that ints work mod (1<<32) so we need to wrap ourselves
+  constexpr int bitcount = 30;
+  constexpr int mask = (1<<bitcount)-1;
+  h.first &= mask; h.second &= mask;
+
   int x = h.first, y = h.second;
-  
+
   #if CAP_ARCM
   auto& data = arcm::in() ? arcm::get_cdata() : euc::get_cdata();
   #else
@@ -1261,26 +1266,42 @@ cdata *getEuclidCdata(gp::loc h) {
   while(!((x|y)&ord)) ord <<= 1, bid++;
   
   for(int k=0; k<3; k++) {
+
     int x1 = x + (k<2 ? ord : 0);
     int y1 = y - (k>0 ? ord : 0);
     if((x1&ord) || (y1&ord)) continue;
     int x2 = x - (k<2 ? ord : 0);
     int y2 = y + (k>0 ? ord : 0);
 
+
     cdata *d1 = getEuclidCdata({x1,y1});
     cdata *d2 = getEuclidCdata({x2,y2});
+    cdata *d3 = d1;
+    cdata *d4 = d2;
+
+    if(S3 != 3) {
+      int x3 = x + (k>0 ? ord : 0);
+      int y3 = y + (k<2 ? ord : 0);
+
+      int x4 = x - (k>0 ? ord : 0);
+      int y4 = y - (k<2 ? ord : 0);
+
+      d3 = getEuclidCdata({x3,y3});
+      d4 = getEuclidCdata({x4,y4});
+      }
+
+    cdata *dall[]= {d1, d2, d3, d4};
     cdata xx;
-    double disp = pow(2, bid/2.) * 6;
+    double disp = pow(2, bid/2.) * 4;
     
     for(int i=0; i<4; i++) {
-      double dv = (d1->val[i] + d2->val[i])/2 + (hrand(1000) - hrand(1000))/1000. * disp;
-      xx.val[i] = floor(dv);
-      if(hrand(1000) / 1000. < dv - floor(dv)) xx.val[i]++;
+      double dv = (d1->val[i] + d2->val[i] + d3->val[i] + d4->val[i])/4. + hrand_bell() * disp;
+      xx.val[i] = floor(dv + hrandf());
       }
     xx.bits = 0;
 
-    for(int b=0; b<32; b++) {
-      bool gbit = ((hrand(2)?d1:d2)->bits >> b) & 1;
+    for(int b=0; b<bitcount; b++) {
+      bool gbit = (dall[hrand(4)]->bits >> b) & 1;
       int flipchance = (1<<bid);
       if(flipchance > 512) flipchance = 512;
       if(hrand(1024) < flipchance) gbit = !gbit;
