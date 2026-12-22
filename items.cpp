@@ -49,6 +49,7 @@ EX bool doPickupItemsWithMagnetism(cell *c) {
         if(!isNeighbor(c, c4) && c3->item && !c4->item && !saved_tortoise_on(c3) && passable(c4, c3, ZERO)) {
           changes.ccell(c3);
           changes.ccell(c4);
+          fix_slime_color(cellwalker(c, i));
           moveItem(c3, c4, false);
           animateMovement(match(c3, c4), LAYER_BOAT);
           moveEffect(movei(c4, c4, NODIR), moDeadBird);
@@ -58,7 +59,7 @@ EX bool doPickupItemsWithMagnetism(cell *c) {
       }
   cell *csaf = NULL;
   if(items[itOrbMagnetism])
-    forCellEx(c3, c) if(canPickupItemWithMagnetism(c3, c)) {      
+    forCellIdEx(c3, i, c) if(canPickupItemWithMagnetism(c3, c)) {      
       changes.ccell(c3);
       changes.ccell(c);
       if(c3->item == itCompass) {
@@ -69,6 +70,7 @@ EX bool doPickupItemsWithMagnetism(cell *c) {
         csaf = c3;
       else if(markOrb(itOrbMagnetism)) {
         eItem it = c3->item;
+        fix_slime_color(cellwalker(c, i));
         collectItem(c3, c3, false);
         if(!c3->item)
           animate_item_throw(c3, c, it);

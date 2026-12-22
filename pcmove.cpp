@@ -1333,19 +1333,24 @@ EX bool winter_collect(cell *c2) {
   return qty;
   }
 
+EX void fix_slime_color(movei mi) {
+  cell* c2 = mi.t;
+  cell *c1 = mi.s;
+  if(!isAlch(c2)) return;
+  if(!alchMayDuplicate(c1->wall)) {
+    c2->wall = waNone;
+    return;
+    }
+  c2->wall = conditional_flip_slime(mi.mirror(), c1->wall);
+  c2->wparam = c1->wparam;
+  }
+
 bool pcmove::perform_actual_move() {
   cell*& c2 = mi.t;
   changes.at_commit([&] {
     flipplayer = true; if(multi::players > 1) multi::flipped[multi::cpid] = true;
     });
-  if(c2->item && isAlch(c2)) {
-    if(alchMayDuplicate(cwt.at->wall)) {
-      c2->wall = conditional_flip_slime(mi.mirror(), cwt.at->wall);
-      c2->wparam = cwt.at->wparam;
-      }
-    else
-      c2->wall = waNone;
-    }
+  if(c2->item) fix_slime_color(mi);
   #if CAP_COMPLEX2
   if(c2->wall == waRoundTable) {
     addMessage(XLAT("You jump over the table!"));
