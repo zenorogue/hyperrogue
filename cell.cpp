@@ -1265,6 +1265,8 @@ cdata *getEuclidCdata(gp::loc h) {
   int ord = 1, bid = 0;
   while(!((x|y)&ord)) ord <<= 1, bid++;
   
+  bool triangle = S3 == 3 && WDIM == 2;
+
   for(int k=0; k<3; k++) {
 
     int x1 = x + (k<2 ? ord : 0);
@@ -1279,7 +1281,7 @@ cdata *getEuclidCdata(gp::loc h) {
     cdata *d3 = d1;
     cdata *d4 = d2;
 
-    if(S3 != 3) {
+    if(!triangle) {
       int x3 = x + (k>0 ? ord : 0);
       int y3 = y + (k<2 ? ord : 0);
 
