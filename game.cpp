@@ -68,6 +68,8 @@ EX ld randf_from(std::mt19937& r) {
 
 EX ld hrandf() { return randf_from(hrngen); }
 
+EX ld hrand_bell() { return hrandf() + hrandf() - hrandf() - hrandf(); }
+
 /** returns true with probability p */
 EX bool chance(double p) {
   p *= double(hrngen.max()) + 1;

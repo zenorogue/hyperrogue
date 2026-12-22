@@ -779,16 +779,16 @@ struct magic_param {
 
   void shuffle() {
     do_spin = hrand(2);
-    spinangle = hrandf() - hrandf();
+    spinangle = hrand_bell();
     moveangle = hrandf() * TAU;
-    shift = hrandf() - hrandf();
-    scale = hrandf() - hrandf();
-    proj = hrandf() - hrandf();
+    shift = hrand_bell();
+    scale = hrand_bell();
+    proj = hrand_bell();
     texmode = hrand(3);
-    slant = have_mp(mpSlant) ? hrandf() - hrandf() : 0;
-    stretch = have_mp(mpStretch) ? hrandf() - hrandf() : 0;
-    tx = have_mp(mpTexPosX) ? hrandf() - hrandf() : 0;
-    ty = have_mp(mpTexPosY) ? hrandf() - hrandf() : 0;
+    slant = have_mp(mpSlant) ? hrand_bell() : 0;
+    stretch = have_mp(mpStretch) ? hrand_bell() : 0;
+    tx = have_mp(mpTexPosX) ? hrand_bell() : 0;
+    ty = have_mp(mpTexPosY) ? hrand_bell() : 0;
     }
   
   void affect_itt(const transmatrix& T) {
