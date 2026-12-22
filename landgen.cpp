@@ -1109,14 +1109,22 @@ EX void giantLandSwitch(cell *c, int d, cell *from) {
               int j = c2->c.spin(i);
               cell *c3 = c2->move(i);
               setdist(c3, 9, c2);
-              if(c3->monst || (ls::hv_structure() ? c3->land != laDragon : c3->bardir != NODIR) || c3->wall || c3->mpdist <= 7) break;
+              if(c3->monst || (ls::hv_structure() ? c3->land != laDragon : c3->bardir != NODIR) || !among(c3->wall, waNone, waChasm, waEternalFire) || c3->mpdist <= 7)
+                break;
               c2 = c3;
               c2->monst = moDragonTail;
               c2->hitpoints = 1;
-              i = j + (c2->type <= 3 ? 1 : 2 + hrand(c2->type-3));
-              i %= c2->type;
+              for(int iter=0; iter<10; iter++) {
+                i = j + (c2->type <= 3 ? 1 : 2 + hrand(c2->type-3));
+                i %= c2->type;
+                if(c2->cmove(i)->monst != moDragonTail) break;
+                }
               }
-            if(isize(dragon) < 5 || isize(dragon) < dragonlength / 2) {
+            int min_dl = dragonlength / 2;
+            if(min_dl < 5) min_dl = 5;
+            int ls_limit = ls::single() ? 100 : ls::any_chaos() ? 7 : 30;
+            if(min_dl > ls_limit) min_dl = ls_limit;
+            if(isize(dragon) < min_dl) {
               for(int i=0; i<isize(dragon); i++) 
                 dragon[i]->monst = moNone;
               }
