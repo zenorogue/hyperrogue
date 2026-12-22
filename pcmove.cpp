@@ -349,7 +349,7 @@ bool pcmove::try_shooting(bool auto_target) {
 
   if(againstRose(cwt.at, nullptr) && !scentResistant() && (againstRose(cwt.at, fst) || blocked == fst->monst)) {
     if(vmsg(miRESTRICTED, siROSE, nullptr, moNone)) {
-      addMessage(XLAT("You cannot stay in place and shoot, those roses smell too nicely.") + its(celldistance(cwt.at, fst)));
+      addMessage(XLAT("You cannot stay in place and shoot, those roses smell too nicely."));
       }
     return false;
     }

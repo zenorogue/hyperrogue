@@ -556,7 +556,7 @@ struct info {
     i->prison = c;
     i->princess = c;
     i->alt = c->master->alt;
-    i->id = isize(infos);
+    i->id = isize(infos) - 1;
     i->bestdist = 0;
     i->bestnear = OUT_OF_PRISON;
     i->together = -INF;
@@ -569,7 +569,7 @@ struct info {
     i->prison = NULL;
     i->princess = c;
     i->alt = NULL;
-    i->id = isize(infos);
+    i->id = isize(infos) - 1;
     i->bestdist = items[itSavedPrincess] ? OUT_OF_PALACE : OUT_OF_PRISON;
     i->bestnear = 0;
     i->together = -INF;
