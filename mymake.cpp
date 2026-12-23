@@ -32,6 +32,8 @@ string linker;
 string libs;
 string default_exec_name;
 
+string debug_level = " -g3";
+
 bool verbose = false;
 bool quiet = false;
 
@@ -287,10 +289,18 @@ int main(int argc, char **argv) {
       linker += " -shared -fPIC";
       default_exec_name = "libhyper.so";
       }
+    else if(s == "-g0")
+      debug_level = "";
+    else if(s == "-g")
+      debug_level = " -g";
+    else if(s == "-g3")
+      debug_level = "  -g3";
     else if(s == "-O2")
       optimized = 2, compiler += " -O2", obj_dir += "/O2", setdir += "../";
     else if(s == "-O3")
       optimized = 3, compiler += " -O3", obj_dir += "/O3", setdir += "../";
+    else if(s == "-Os")
+      optimized = 4, compiler += " -Os", obj_dir += "/Os", setdir += "../";
     else if(s == "-pg")
       compiler += " -pg", linker += " -pg";
     else if(s == "-Werror")
@@ -344,8 +354,8 @@ int main(int argc, char **argv) {
       modules.push_back(s);
       }
     }
-  if(!optimized)
-    compiler += " -g3";
+  if(debug_level == " -g3" && optimized) debug_level = "";
+  compiler += debug_level;
   preprocessor += " " + standard;
   compiler += " " + standard;
   ifstream fs("hyper.cpp");
