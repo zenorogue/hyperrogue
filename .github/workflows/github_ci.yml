@@ -38,7 +38,7 @@ jobs:
       run: .github/workflows/test_simple.sh
     - uses: actions/upload-artifact@v7
       with:
-        name: unix-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
+        name: hyperrogue-${{ github.sha }}-unix-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
         path: ${{ case(matrix.build_system == 'mymake', 'hyper', 'hyperrogue') }}
 
   windows:
@@ -79,7 +79,7 @@ jobs:
       run: .github/workflows/test_simple.sh
     - uses: actions/upload-artifact@v7
       with:
-        name: windows-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
+        name: hyperrogue-${{ github.sha }}-windows-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
         path: ${{ case(matrix.build_system == 'mymake', 'hyper.exe', 'hyperrogue.exe') }}
 
 # broken for now
