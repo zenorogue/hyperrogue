@@ -39,7 +39,7 @@ jobs:
     - uses: actions/upload-artifact@v7
       with:
         name: hyperrogue-${{ github.sha }}-unix-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
-        path: ${{ case(matrix.build_system == 'mymake', 'hyper', 'hyperrogue') }}
+        path: hyperrogue
 
   windows:
     name: Windows
@@ -80,7 +80,7 @@ jobs:
     - uses: actions/upload-artifact@v7
       with:
         name: hyperrogue-${{ github.sha }}-windows-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
-        path: ${{ case(matrix.build_system == 'mymake', 'hyper.exe', 'hyperrogue.exe') }}
+        path: hyperrogue.exe
 
 # broken for now
 
