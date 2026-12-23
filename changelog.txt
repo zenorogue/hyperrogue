@@ -5800,3 +5800,9 @@ Thanks to josephcsible for reporting/fixing many issues mentioned (as well as ot
 2026-12-16 16:55 Update 13.1r:
 - fixed Orb of Safety then reset keeping treasure
 - fix memory leak in Euclidean mode
+
+2026-12-23 15:56 Update 13.1s:
+- fix Palace Quest not starting (thanks to josephcsible)
+- loosened Dragon generation so that long dragons are more likely to be generated correctly
+- Orb of Magnetism and Curse of Repulsion now correctly fix the slime color (Repulsion is quite interesting)
+- improved the way landscapes are generated in non-triangular Euclidean
