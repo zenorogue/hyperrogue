@@ -37,9 +37,8 @@ jobs:
     - name: Do a simple test
       run: .github/workflows/test_simple.sh
     - uses: actions/upload-artifact@v7
-      if: matrix.build_system == 'makefile'
       with:
-        name: hyperrogue-${{ github.sha }}-unix-${{ matrix.compiler }}-${{ matrix.hyper_use_rviz }}
+        name: hyperrogue-${{ github.sha }}-unix-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
         path: hyperrogue
 
   windows:
@@ -79,9 +78,8 @@ jobs:
     - name: Do a simple test
       run: .github/workflows/test_simple.sh
     - uses: actions/upload-artifact@v7
-      if: matrix.build_system == 'makefile'
       with:
-        name: hyperrogue-${{ github.sha }}-windows-${{ matrix.compiler }}-${{ matrix.hyper_use_rviz }}
+        name: hyperrogue-${{ github.sha }}-windows-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
         path: hyperrogue.exe
 
 # broken for now
