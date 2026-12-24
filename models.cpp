@@ -539,6 +539,8 @@ EX namespace models {
       dialog::add_action([] () {
         dialog::editNumber(vpconf.halfplane_scale, 0, 2, 0.25, 1, XLAT("half-plane scale"), "");
         });
+
+      add_edit(flip_halfplane);
       }
 
     if(vpmodel == mdRotatedHyperboles) {
@@ -949,9 +951,12 @@ EX namespace models {
     param_matrix(models::rotation.v3, "rotation3", 3)->editable("auto rotation in 3D", "", 'r')->set_extra(setrot);
     param_i(models::do_rotate, "auto_rotation_mode", 1);
 
-    param_f(pconf.halfplane_scale, parameter_names("hp", "halfplane scale"), 1);
+    param_enum(flip_halfplane, "hpflip")
+    ->editable({{"ON", ""}, {"OFF", ""}, {"no SHIFT", ""}, {"on SHIFT", ""}}, "lower half-plane", 'F');
     
     auto add_all = [&] (projection_configuration& p, string pp, string sp) {
+
+      param_f(p.halfplane_scale, parameter_names(pp+"hp", "halfplane scale"), 1);
 
       bool rug = pp != "";
       dynamicval<function<bool()>> ds(auto_restrict);

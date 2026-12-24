@@ -331,18 +331,16 @@ shared_ptr<glhr::GLprogram> write_shader(flagtype shader_flags) {
     if(dim3) shader_flags |= SF_ZFOG;
     }
   else if(pmodel == mdHalfplane && hyperbolic) {
-    shader_flags |= SF_HALFPLANE | SF_ORIENT | SF_BOX | SF_DIRECT | SF_NONSPATIAL;
-    if(dim2) shader_flags |= SF_USE_ALPHA;
+    shader_flags |= SF_HALFPLANE | SF_ORIENT | SF_BOX | SF_DIRECT;
     coordinator += "t = uPP * t;", vsh += "uniform mediump mat4 uPP;";
     if(dim2) coordinator += 
-      "mediump float zlev = zlevel(t); t /= zlev;\n"
-      "t.xy /= t.z; t.y += 1.0;\n"
-      "mediump float rads = dot(t.xy, t.xy);\n"
-      "t.xy /= -rads; t.z = 1.0; t[3] = 1.0;\n";
+      "mediump float a = 1.0 / (t.z - t.y);\n"
+      "t.x *= a; t.y = a - 1.0;\n"
+      "t.z = 0.0; t.w = 1.0;\n";
     if(dim3) coordinator += 
-      "t.xyz /= (t.w + 1.0); t.y += 1.0;\n"
-      "mediump float rads = dot(t.xyz, t.xyz);\n"
-      "t.xyz /= -rads; t[3] = 1.0;\n";        
+      "mediump float a = 1.0 / (t.w - t.z);\n"
+      "t.xy *= a; t.z = a - 1.0;\n"
+      "t.w = 1.0;\n";
     if(dim3) shader_flags |= SF_ZFOG;
     }
   else if(pmodel == mdConformalEgg && hyperbolic) {
@@ -849,6 +847,11 @@ void display_data::set_projection(int ed, ld shift) {
         for(int b=0; b<MXDIM; b++) pp[a][b] = row[b];
         }
       }
+
+    if(get_shader_flags() & SF_HALFPLANE) {
+      int s = halfplane_s();
+      if(s == -1) pp = glhr::scale(s, s, GDIM == 3 ? s : 1) * pp;
+      }
     
     glUniformMatrix4fv(selected->uPP, 1, 0, pp.as_array());
     }
@@ -887,11 +890,20 @@ void display_data::set_projection(int ed, ld shift) {
     }
 
   if(selected->shader_flags & SF_HALFPLANE) {
-    glhr::projection_multiply(glhr::translate(0, 1, 0));      
-    glhr::projection_multiply(glhr::scale(-1, 1, 1));
-    glhr::projection_multiply(glhr::scale(pconf.halfplane_scale, pconf.halfplane_scale, GDIM == 3 ? pconf.halfplane_scale : 1));
-    glhr::projection_multiply(glhr::translate(0, 0.5, 0));
-    }      
+    int s = halfplane_s(); auto hp = pconf.halfplane_scale;
+    if(GDIM == 2) {
+      glhr::projection_multiply(glhr::translate(0, -s, 0));
+      glhr::projection_multiply(glhr::scale(hp, hp, 1));
+      glhr::projection_multiply(glhr::translate(0, s, 0));
+      glhr::projection_multiply(glhr::scale(s, s, 1));
+      }
+    else {
+      glhr::projection_multiply(glhr::translate(0, 0, -s));
+      glhr::projection_multiply(glhr::scale(hp, hp, hp));
+      glhr::projection_multiply(glhr::translate(0, 0, s));
+      glhr::projection_multiply(glhr::scale(s, s, s));
+      }
+    }
   
   if(!models::camera_straight && pmodel != mdPixel) {
     glhr::projection_multiply(glhr::tmtogl(pconf.cam()));

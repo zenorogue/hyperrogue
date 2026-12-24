@@ -639,6 +639,13 @@ EX void product_projection(hyperpoint H, hyperpoint& ret, eModel proj) {
   ret = NLP * H;
   }
 
+// 0: yes, 1: no, +2: Shift changes
+EX int flip_halfplane = 2;
+
+EX int halfplane_s() {
+  return (((flip_halfplane & 2) && anyshiftclick) ^ (flip_halfplane & 1)) ? -1 : 1;
+  }
+
 EX void apply_other_model(shiftpoint H_orig, hyperpoint& ret, eModel md) {
 
   hyperpoint H = H_orig.h;
@@ -789,62 +796,35 @@ EX void apply_other_model(shiftpoint H_orig, hyperpoint& ret, eModel md) {
       if(GDIM == 2) ret[2] = 0; if(MAXMDIM == 4) ret[3] = 1;
       return;
       }
-    
+
     case mdHalfplane: {
       if(mproduct) {
         product_projection(H, ret, mdHalfplane);
         break;
         }
+
       if(sphere && vrhr::rendering()) {
         vr_sphere(ret, H, md);
         return;
         }
-      // Poincare to half-plane
-      
-      ld zlev = find_zlev(H);
-      H = space_to_perspective(H);
-      
-      models::scr_to_ori(H);
-  
-      H[1] += 1;
-      double rad = sqhypot_d(GDIM, H);
-      H /= -rad;
-      H[1] += .5;
-      
-      if(GDIM == 3) {
-        // a bit simpler when we do not care about 3D
-        H *= pconf.halfplane_scale;
-        ret[0] = -H[0];
-        ret[1] = 1 + H[1];
-        ret[2] = H[2];
-        ret[3] = 1;
-        models::ori_to_scr(ret);
-        break;
-        }
-      
-      /* it was inverted, so we apply scr_to_ori again */
-      models::scr_to_ori(H);
-      H *= pconf.halfplane_scale;
-      auto ocos = pconf.mori().get()[0][0];
-      auto osin = pconf.mori().get()[1][0];
 
-      ret[0] = -osin - H[0];
-      ld height = 0;
-      if(zlev != 1) {
-        if(abs(ocos) > 1e-9)
-          height += H[1] * (pow(zlev, ocos) - 1);
-        if(abs(ocos) > 1e-9 && osin)
-          height += H[0] * osin * (pow(zlev, ocos) - 1) / ocos;
-        else if(osin)
-          height += H[0] * osin * log(zlev);
+      models::scr_to_ori(H);
+      int s = halfplane_s();
+      if(GDIM == 2) {
+        ld a = pconf.halfplane_scale * s / (H[2] - s * H[1]);
+        ret[0] = H[0] * a * s;
+        ret[1] = a - s;
+        ret[2] = 0;
+        ret[3] = 1;
         }
-      ret[1] = ocos + H[1];
-      ret[2] = GDIM == 3 ? H[2] : 0;
-      if(MAXMDIM == 4) ret[3] = 1;
-      if(zlev != 1 && use_z_coordinate())
-        apply_depth(ret, height);
-      else 
-        ret[1] += height * pconf.depth_scaling;
+      else {
+        ld a = pconf.halfplane_scale * s / (H[3] - s * H[2]);
+        ret[0] = H[0] * a * s;
+        ret[1] = H[1] * a * s;
+        ret[2] = a - s;
+        ret[3] = 1;
+        }
+      models::ori_to_scr(ret);
       break;
       }
 
@@ -3027,7 +3007,7 @@ EX void draw_boundary(int w) {
     case mdHalfplane: 
       if(hyperbolic && GDIM == 2) {
         transmatrix Ori = pconf.mori().get();
-        queuestraight(Ori * spin270() * xpush0(fakeinf), 1, lc, fc, p);
+        queuestraight(Ori * spin270() * xpush0(-halfplane_s() * fakeinf), 1, lc, fc, p);
         return;
         }
       break;
