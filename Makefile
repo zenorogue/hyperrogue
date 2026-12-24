@@ -62,7 +62,8 @@ ifeq (${OS},linux)
 endif
 
 ifeq (${OS},mingw)
-  CXXFLAGS_EARLY += -DWINDOWS -mwindows -D_A_VOLID=8 -I/ucrt64/include/SDL
+  CXXFLAGS_EARLY += -DWINDOWS -D_A_VOLID=8 -I/ucrt64/include/SDL
+  LDFLAGS_EARLY += -mwindows
   EXE_EXTENSION := .exe
   LDFLAGS_GL := -lopengl32
   LDFLAGS_GLEW := -lglew32
@@ -107,7 +108,7 @@ endif
 ifeq (${TOOLCHAIN},mingw)
   CXXFLAGS_STD = -std=c++14
   CXXFLAGS_EARLY += -W -Wall -Wextra
-  CXXFLAGS_EARLY += -Wno-unused-parameter -Wno-implicit-fallthrough -Wno-maybe-uninitialized
+  CXXFLAGS_EARLY += -Wno-unused-parameter -Wno-implicit-fallthrough -Wno-maybe-uninitialized -Wno-char-subscripts -Wno-unknown-warning-option -Wno-unused-but-set-variable
   CXXFLAGS_EARLY += -Wno-invalid-offsetof
 endif
 
