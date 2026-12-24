@@ -36,6 +36,10 @@ jobs:
       run: .github/workflows/build.sh
     - name: Do a simple test
       run: .github/workflows/test_simple.sh
+    - uses: actions/upload-artifact@v7
+      with:
+        name: hyperrogue-${{ github.sha }}-unix-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
+        path: hyperrogue
 
   windows:
     name: Windows
@@ -73,6 +77,10 @@ jobs:
       run: .github/workflows/build.sh
     - name: Do a simple test
       run: .github/workflows/test_simple.sh
+    - uses: actions/upload-artifact@v7
+      with:
+        name: hyperrogue-${{ github.sha }}-windows-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
+        path: hyperrogue.exe
 
 # broken for now
 
