@@ -338,8 +338,8 @@ shared_ptr<glhr::GLprogram> write_shader(flagtype shader_flags) {
       "t.x *= a; t.y = a - 1.0;\n"
       "t.z = 0.0; t.w = 1.0;\n";
     if(dim3) coordinator += 
-      "mediump float a = 1.0 / (t.w - t.z);\n"
-      "t.xy *= a; t.z = a - 1.0;\n"
+      "mediump float a = 1.0 / (t.w - t.y);\n"
+      "t.xz *= a; t.y = a - 1.0;\n"
       "t.w = 1.0;\n";
     if(dim3) shader_flags |= SF_ZFOG;
     }
@@ -891,18 +891,10 @@ void display_data::set_projection(int ed, ld shift) {
 
   if(selected->shader_flags & SF_HALFPLANE) {
     int s = halfplane_s(); auto hp = pconf.halfplane_scale;
-    if(GDIM == 2) {
-      glhr::projection_multiply(glhr::translate(0, -s, 0));
-      glhr::projection_multiply(glhr::scale(hp, hp, 1));
-      glhr::projection_multiply(glhr::translate(0, s, 0));
-      glhr::projection_multiply(glhr::scale(s, s, 1));
-      }
-    else {
-      glhr::projection_multiply(glhr::translate(0, 0, -s));
-      glhr::projection_multiply(glhr::scale(hp, hp, hp));
-      glhr::projection_multiply(glhr::translate(0, 0, s));
-      glhr::projection_multiply(glhr::scale(s, s, s));
-      }
+    glhr::projection_multiply(glhr::translate(0, -s, 0));
+    glhr::projection_multiply(glhr::scale(hp, hp, GDIM == 2 ? 1 : hp));
+    glhr::projection_multiply(glhr::translate(0, s, 0));
+    glhr::projection_multiply(glhr::scale(s, s, GDIM == 2 ? 1 : s));
     }
   
   if(!models::camera_straight && pmodel != mdPixel) {

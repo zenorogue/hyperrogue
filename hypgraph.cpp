@@ -818,10 +818,10 @@ EX void apply_other_model(shiftpoint H_orig, hyperpoint& ret, eModel md) {
         ret[3] = 1;
         }
       else {
-        ld a = pconf.halfplane_scale * s / (H[3] - s * H[2]);
+        ld a = pconf.halfplane_scale * s / (H[3] - s * H[1]);
         ret[0] = H[0] * a * s;
-        ret[1] = H[1] * a * s;
-        ret[2] = a - s;
+        ret[1] = a - s;
+        ret[2] = H[2] * a * s;
         ret[3] = 1;
         }
       models::ori_to_scr(ret);
