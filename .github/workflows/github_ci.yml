@@ -58,6 +58,8 @@ jobs:
             compiler: clang
           - os: windows-11-arm
             compiler: gcc
+          - os: windows-11-arm
+            build_system: mymake
     env:
       GH_OS: ${{ matrix.os }}
       GH_COMPILER: ${{ matrix.compiler }}
