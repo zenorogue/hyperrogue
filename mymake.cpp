@@ -290,17 +290,19 @@ int main(int argc, char **argv) {
       default_exec_name = "libhyper.so";
       }
     else if(s == "-g0")
-      debug_level = "";
+      debug_level = "", obj_dir += "/g0", setdir += "../";
     else if(s == "-g")
-      debug_level = " -g";
+      debug_level = " -g", obj_dir += "/g1", setdir += "../";
     else if(s == "-g3")
-      debug_level = "  -g3";
+      debug_level = "  -g3", obj_dir += "/g3", setdir += "../";
     else if(s == "-O2")
       optimized = 2, compiler += " -O2", obj_dir += "/O2", setdir += "../";
     else if(s == "-O3")
       optimized = 3, compiler += " -O3", obj_dir += "/O3", setdir += "../";
     else if(s == "-Os")
       optimized = 4, compiler += " -Os", obj_dir += "/Os", setdir += "../";
+    else if(s == "-Oz")
+      optimized = 4, compiler += " -Oz", obj_dir += "/Oz", setdir += "../";
     else if(s == "-pg")
       compiler += " -pg", linker += " -pg";
     else if(s == "-Werror")
