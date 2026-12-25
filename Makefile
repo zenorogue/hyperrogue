@@ -158,7 +158,7 @@ hyperrogue$(EXE_EXTENSION): $(hyper_OBJS) $(hyper_RES)
 hyper$(OBJ_EXTENSION): *.cpp language-data.cpp autohdr.h
 	$(CXX) -O2 $(CXXFLAGS) $(hyper_CXXFLAGS) -c hyper.cpp -o $@
 
-hyper.res: hyper.rc hr-icon.ico
+hyper.res: hyper.rc hyper.manifest hr-icon.ico
 	windres hyper.rc -O coff -o hyper.res
 
 langen$(EXE_EXTENSION): langen.cpp language-??.cpp language-ptbr.cpp
