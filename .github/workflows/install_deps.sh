@@ -11,7 +11,7 @@ fi
 
 GH_DEPS_UBUNTU="$GH_COMPILER libsdl1.2-dev libsdl-ttf2.0-dev libsdl-gfx1.2-dev libsdl-mixer1.2-dev"
 GH_DEPS_MACOS="sdl sdl_gfx sdl_mixer sdl_ttf"
-GH_DEPS_MINGW64="$GH_COMPILER:$GH_PACBOY_SUFFIX SDL:$GH_PACBOY_SUFFIX sdl-ttf:$GH_PACBOY_SUFFIX sdl-gfx:$GH_PACBOY_SUFFIX sdl-mixer:$GH_PACBOY_SUFFIX make gdb:$GH_PACBOY_SUFFIX"
+GH_DEPS_MINGW64="$GH_COMPILER:$GH_PACBOY_SUFFIX SDL:$GH_PACBOY_SUFFIX sdl-ttf:$GH_PACBOY_SUFFIX sdl-gfx:$GH_PACBOY_SUFFIX sdl-mixer:$GH_PACBOY_SUFFIX make gdb:$GH_PACBOY_SUFFIX ntldd:$GH_PACBOY_SUFFIX"
 
 if [[ "$GH_HYP_GLEW" == "glew_1" ]]; then
   GH_DEPS_UBUNTU+=" libglew-dev"
