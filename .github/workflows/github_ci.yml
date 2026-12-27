@@ -38,22 +38,30 @@ jobs:
       run: .github/workflows/test_simple.sh
     - uses: actions/upload-artifact@v7
       with:
-        name: hyperrogue-${{ github.sha }}-unix-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
+        name: hyperrogue-${{ github.sha }}-unix-${{ runner.arch }}-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
         path: hyperrogue
 
   windows:
     name: Windows
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        compiler: [gcc]
+        os: [windows-latest, windows-11-arm]
+        compiler: [gcc, clang]
         build_system: [makefile, mymake]
         hyper_use_rviz: [rviz_1, rviz_0]
         hyper_use_png: [png_1]
         hyper_use_glew: [glew_1]
+        exclude:
+          - os: windows-latest
+            compiler: clang
+          - os: windows-11-arm
+            compiler: gcc
+          - os: windows-11-arm
+            build_system: mymake
     env:
-      GH_OS: windows-latest
+      GH_OS: ${{ matrix.os }}
       GH_COMPILER: ${{ matrix.compiler }}
       GH_BUILDSYS: ${{ matrix.build_system }}
       GH_HYP_RVIZ: ${{ matrix.hyper_use_rviz }}
@@ -65,7 +73,7 @@ jobs:
     steps:
     - uses: msys2/setup-msys2@v2
       with:
-        msystem: UCRT64
+        msystem: ${{ case(runner.arch == 'ARM64', 'CLANGARM64', 'UCRT64') }}
         update: true
         install: 'pactoys'
     - uses: actions/checkout@v2
@@ -79,7 +87,7 @@ jobs:
       run: .github/workflows/test_simple.sh
     - uses: actions/upload-artifact@v7
       with:
-        name: hyperrogue-${{ github.sha }}-windows-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
+        name: hyperrogue-${{ github.sha }}-windows-${{ runner.arch }}-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
         path: hyperrogue.exe
 
 # broken for now
