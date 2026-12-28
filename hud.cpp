@@ -231,6 +231,8 @@ bool displayglyph(int cx, int cy, int buttonsize, char glyph, color_t color, int
   bool b =
     mousex >= cx && mousex < cx+buttonsize && mousey >= cy-buttonsize/2 && mousey <= cy-buttonsize/2+buttonsize;
 
+  if(!ikappear(id)) return b && glyphpinned[id];
+
   int glsize = buttonsize;
   if(glyph == '%' || glyph == 'M' || glyph == 'W') glsize = glsize*4/5;
   
@@ -378,28 +380,33 @@ void displayglyph2(int cx, int cy, int buttonsize, int i) {
         mouseovers = XLATT1(it);
       if(t == IC_ORB)
         mouseovers = XLAT("orb power: %1", eItem(i));
-      if(it == itGreenStone) {
-        mouseovers += XLAT(" (click to drop)");
-        getcstat = 'g';
+      if(!ikappear(i) && glyphpinned[i]) {
+        mouseovers += XLAT(" (pinned empty slot)");
         }
-      if(it == itStrongWind) {
-        mouseovers += XLAT(" (click to use)");
-        getcstat = 't';
-        }
-      if(it == itInventory) {
-        mouseovers += XLAT(" (click to use)");
-        getcstat = 'i';
-        }
-      if(it == itCrossbow) {
-        if(items[it])
-          mouseovers += XLAT(" (turns to reload: %1)", its(items[it]));
-        else if(items[it] && bow::fire_mode)
-          mouseovers += XLAT(" (fire mode on / turns to reload: %1)", its(items[it]));
-        else if(bow::fire_mode)
-          mouseovers += XLAT(" (fire mode on)");
-        else
-          mouseovers += XLAT(" (click to fire)");
-        getcstat = 'f';
+      else {
+        if(it == itGreenStone) {
+          mouseovers += XLAT(" (click to drop)");
+          getcstat = 'g';
+          }
+        if(it == itStrongWind) {
+          mouseovers += XLAT(" (click to use)");
+          getcstat = 't';
+          }
+        if(it == itInventory) {
+          mouseovers += XLAT(" (click to use)");
+          getcstat = 'i';
+          }
+        if(it == itCrossbow) {
+          if(items[it])
+            mouseovers += XLAT(" (turns to reload: %1)", its(items[it]));
+          else if(items[it] && bow::fire_mode)
+            mouseovers += XLAT(" (fire mode on / turns to reload: %1)", its(items[it]));
+          else if(bow::fire_mode)
+            mouseovers += XLAT(" (fire mode on)");
+          else
+            mouseovers += XLAT(" (click to fire)");
+          getcstat = 'f';
+          }
         }
       if(imp & GLYPH_LOCAL) mouseovers += XLAT(" (local treasure)");
       help = generateHelpForItem(it);
@@ -637,7 +644,7 @@ EX void drawStats() {
               if(cor&2) cy = vid.yres-1-cy;
     
               int g = glyphstoshow[next++];
-              if(ikappear(g)) displayglyph2(cx, cy, s, g);
+              displayglyph2(cx, cy, s, g);
               }
           break;
           }
@@ -713,7 +720,7 @@ EX void drawStats() {
   
       rowid[z]++; if(rowid[z] >= rows) rowid[z] = 0, colid[z]++;
       
-      if(ikappear(i)) displayglyph2(cx, cy, buttonsize, i);
+      displayglyph2(cx, cy, buttonsize, i);
       }
     }
   }
