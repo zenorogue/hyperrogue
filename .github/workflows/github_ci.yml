@@ -72,6 +72,7 @@ jobs:
         shell: msys2 {0}
     steps:
     - uses: msys2/setup-msys2@v2
+      id: msys2
       with:
         msystem: ${{ case(runner.arch == 'ARM64', 'CLANGARM64', 'UCRT64') }}
         update: true
@@ -83,12 +84,18 @@ jobs:
       run: .github/workflows/install_deps.sh
     - name: Build
       run: .github/workflows/build.sh
+    - name: Collect DLLs
+      env:
+        MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+      run: .github/workflows/collect_dlls.sh
     - name: Do a simple test
       run: .github/workflows/test_simple.sh
     - uses: actions/upload-artifact@v7
       with:
         name: hyperrogue-${{ github.sha }}-windows-${{ runner.arch }}-${{ matrix.compiler }}-${{ matrix.build_system }}-${{ matrix.hyper_use_rviz }}
-        path: hyperrogue.exe
+        path: |
+          hyperrogue.exe
+          *.dll
 
 # broken for now
 
