@@ -82,6 +82,10 @@ On macOS with Homebrew:
 
 ```brew install sdl sdl_ttf sdl_gfx sdl_mixer glew libpng```
 
+On Windows in the MSYS2 UCRT shell:
+
+```pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-glew mingw-w64-ucrt-x86_64-SDL mingw-w64-ucrt-x86_64-SDL_mixer mingw-w64-ucrt-x86_64-SDL_ttf mingw-w64-ucrt-x86_64-SDL_gfx make```
+
 ### Building HyperRogue from source ###
 ```
 git clone https://github.com/zenorogue/hyperrogue.git hyperrogue
