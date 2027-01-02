@@ -2563,6 +2563,7 @@ EX void enable_flat_model(int val) {
       cgi.generate_floorshapes_for(0, currentmap->gamestart()->cmove(0));
       cgi.finishshape();
       cgi.extra_vertices();
+      delete currentmap;
       }
     calcparam();
     }
