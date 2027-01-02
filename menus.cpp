@@ -188,7 +188,7 @@ EX void showOverview() {
       gotoHelp(generateHelpForItem(eItem(umod)));
       help_extensions.push_back(help_extension{'p', glyphpinned[umod] ? XLAT("unpin from HUD") : XLAT("pin to HUD"), [umod] () {
         if(glyphpinned[umod]) {
-          revglyphpinned.erase(std::remove_if(revglyphpinned.begin(), revglyphpinned.end(), [umod] (int x) { return x == umod; }), revglyphpinned.end());
+          revglyphpinned.erase(std::remove(revglyphpinned.begin(), revglyphpinned.end(), umod), revglyphpinned.end());
           glyphpinned[umod] = 0;
           }
         else {
