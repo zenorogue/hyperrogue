@@ -1584,6 +1584,7 @@ EX void init_font() {
   }
 
 fontdata::~fontdata() {
+  delete finf;
 #if CAP_SDLTTF
   for(int i=0; i<=max_font_size; i++) if(font[i]) {
     TTF_CloseFont(font[i]);
